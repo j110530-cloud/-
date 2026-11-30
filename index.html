@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RECORD ROOM">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='%2324262b' stroke-width='1.7'/%3E%3Ccircle cx='12' cy='12' r='2' fill='none' stroke='%2324262b' stroke-width='1.7'/%3E%3Cpath d='M6 12c0-1.7.7-3.2 1.8-4.2M18 12c0 1.7-.7 3.2-1.8 4.2' fill='none' stroke='%2324262b' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>RECORD ROOM — 보이넥스트도어</title>
+<meta name="description" content="보이넥스트도어의 노래를 LP처럼 천천히 골라 듣는 공간, RECORD ROOM.">
+<style>
+  :root{
+    --pure:#ffffff;
+    --snow:#f8f9fb;
+    --frost:#eef0f3;
+    --silver:#d4d8de;
+    --titanium:#a8adb5;
+    --graphite:#24262b;
+    --secondary:#737780;
+    --hair:rgba(36,38,43,.09);
+    --hair-soft:rgba(36,38,43,.055);
+    --rec:min(52vh, 360px);
+    --gap-ratio:.46;
+    --ui:-apple-system, BlinkMacSystemFont, "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Segoe UI", Helvetica, Arial, sans-serif;
+    --ease:cubic-bezier(.22,.72,.24,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{min-width:320px}
+  body{
+    background:var(--pure);
+    color:var(--graphite);
+    font-family:var(--ui);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+    overflow:hidden;
+    height:100vh;
+    height:100svh;
+  }
+  button,a{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+  button{cursor:pointer;border:0;background:none;padding:0}
+  ::selection{background:var(--silver);color:var(--graphite)}
+  :focus-visible{outline:2px solid rgba(36,38,43,.5);outline-offset:4px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- shell ---------- */
+  .room{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    background:
+      radial-gradient(120% 80% at 50% -10%, #fff 0%, #fff 60%, #fcfcfd 100%);
+  }
+
+  .glass{
+    background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.72));
+    -webkit-backdrop-filter:blur(20px) saturate(1.15);
+    backdrop-filter:blur(20px) saturate(1.15);
+    border:1px solid var(--hair-soft);
+    box-shadow:0 18px 40px -26px rgba(36,38,43,.42), inset 0 1px 0 #fff;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:absolute;
+    top:max(16px, env(safe-area-inset-top));
+    left:50%;
+    transform:translateX(-50%);
+    width:min(1280px, calc(100% - 28px));
+    height:56px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 24px;
+    z-index:40;
+    transition:opacity .35s var(--ease), transform .35s var(--ease);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;letter-spacing:.18em}
+  .brand svg{width:18px;height:18px;color:var(--graphite);opacity:.9;flex:none}
+  .collection{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.15em;color:var(--secondary);white-space:nowrap}
+  .collection strong{font-size:13px;letter-spacing:.02em;color:var(--graphite);font-weight:600;font-variant-numeric:tabular-nums}
+
+  /* ---------- shelf ---------- */
+  .stage{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding-top:74px;
+    padding-bottom:132px;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    cursor:grab;
+    overflow:hidden;
+    transition:opacity .38s var(--ease);
+  }
+  .stage.is-dragging{cursor:grabbing}
+  .rail{
+    position:relative;
+    width:100%;
+    height:calc(var(--rec) + 120px);
+    transform-style:preserve-3d;
+  }
+  .rail-inner{
+    position:absolute;
+    inset:0;
+    transform-style:preserve-3d;
+    transition:transform .35s var(--ease);
+  }
+  .stage.is-dragging .rail-inner{transition:none}
+
+  .record{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:var(--rec);
+    height:var(--rec);
+    margin-left:calc(var(--rec) / -2);
+    margin-top:calc(var(--rec) / -2);
+    transform-style:preserve-3d;
+    transition:transform .62s var(--ease), opacity .4s ease;
+    will-change:transform;
+    text-align:left;
+    border-radius:3px;
+  }
+  .sleeve{
+    position:absolute;
+    inset:0;
+    border-radius:2px;
+    overflow:hidden;
+    background:linear-gradient(145deg, #fbfbfc, #eceef1);
+    box-shadow:
+      0 30px 50px -34px rgba(36,38,43,.55),
+      0 2px 6px -3px rgba(36,38,43,.25),
+      0 0 0 1px rgba(36,38,43,.07),
+      inset 0 1px 0 rgba(255,255,255,.8);
+    transform:translateZ(1px);
+    -webkit-backface-visibility:hidden;
+    backface-visibility:hidden;
+  }
+  .sleeve img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+  .gloss{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+      linear-gradient(112deg, transparent 0 34%, rgba(255,255,255,.30) 36%, rgba(255,255,255,.04) 38%, transparent 42%),
+      linear-gradient(88deg, rgba(255,255,255,.14), transparent 9%, transparent 92%, rgba(255,255,255,.16));
+    opacity:.5;
+    mix-blend-mode:screen;
+  }
+  .record.is-active .sleeve{
+    box-shadow:
+      0 46px 70px -40px rgba(36,38,43,.62),
+      0 3px 10px -4px rgba(36,38,43,.28),
+      0 0 0 1px rgba(36,38,43,.08),
+      inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .record .seam{
+    position:absolute;inset:3px;border-radius:1px;pointer-events:none;
+    border:1px solid rgba(255,255,255,.16);
+    opacity:.6;
+  }
+  .record:focus-visible{outline-offset:14px}
+
+  .stage-hint{
+    margin:26px 0 0;
+    text-align:center;
+    font-size:10.5px;
+    letter-spacing:.06em;
+    color:#9aa0a8;
+    font-weight:450;
+    transition:opacity .3s;
+  }
+  .stage-hint b{font-weight:550;color:#7d838c}
+
+  /* ---------- bottom bar ---------- */
+  .bottombar{
+    position:absolute;
+    left:50%;
+    bottom:max(18px, env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    width:min(760px, calc(100% - 24px));
+    min-height:80px;
+    border-radius:26px;
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto auto auto;
+    align-items:center;
+    gap:clamp(10px,2vw,22px);
+    padding:12px 16px 12px 16px;
+    z-index:40;
+    transition:opacity .35s var(--ease), transform .35s var(--ease);
+  }
+  .position-badge{
+    width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;
+    font-size:11px;font-weight:550;font-variant-numeric:tabular-nums;
+    color:#4c5158;
+    border:1px solid rgba(36,38,43,.10);
+    background:linear-gradient(180deg,#fff,#f7f8fa);
+    box-shadow:inset 0 1px 0 #fff;
+  }
+  .now{min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;padding:4px 6px 4px 0;border-radius:8px;transition:opacity .2s}
+  .now:hover .title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(36,38,43,.25)}
+  .now .label{font-size:8.5px;letter-spacing:.2em;color:#9298a0;font-weight:550}
+  .now .title{
+    font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .now .artist{font-size:11px;color:var(--secondary);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .progress{position:relative;height:2px;border-radius:2px;background:var(--frost);overflow:hidden;min-width:56px}
+  .progress i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(36,38,43,.62);border-radius:2px;transition:width .45s var(--ease)}
+  .total{font-size:10.5px;color:#9298a0;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+  .nav{display:flex;gap:8px}
+  .nav button{
+    width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid rgba(36,38,43,.10);
+    background:linear-gradient(180deg,#fff,#f7f8fa);
+    color:#4c5158;
+    box-shadow:inset 0 1px 0 #fff, 0 6px 14px -12px rgba(36,38,43,.5);
+    transition:transform .18s var(--ease), background .2s, opacity .2s;
+  }
+  .nav button:active{transform:scale(.94)}
+  .nav button[disabled]{opacity:.32;cursor:default}
+  .nav svg{width:15px;height:15px}
+
+  /* ---------- deck view ---------- */
+  .deckview{
+    position:absolute;
+    inset:0;
+    background:var(--pure);
+    z-index:60;
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(10px);
+    transition:opacity .4s var(--ease), transform .45s var(--ease), visibility .4s;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .room[data-view="deck"] .deckview{opacity:1;visibility:visible;transform:translateY(0)}
+  .room[data-view="deck"] .stage,
+  .room[data-view="deck"] .bottombar,
+  .room[data-view="deck"] .topbar{opacity:0;pointer-events:none}
+
+  .deckhead{
+    position:sticky;
+    top:0;
+    z-index:5;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    width:min(1280px, calc(100% - 32px));
+    margin:0 auto;
+    padding:max(14px, env(safe-area-inset-top)) 0 10px;
+    background:linear-gradient(180deg,#fff 55%, rgba(255,255,255,0));
+  }
+  .backbtn{
+    justify-self:start;
+    display:inline-flex;align-items:center;gap:8px;
+    height:38px;padding:0 16px 0 13px;border-radius:999px;
+    border:1px solid rgba(36,38,43,.10);
+    background:linear-gradient(180deg,#fff,#f8f9fb);
+    box-shadow:0 10px 22px -18px rgba(36,38,43,.5), inset 0 1px 0 #fff;
+    font-size:11px;letter-spacing:.02em;color:#4c5158;
+    transition:transform .18s var(--ease);
+  }
+  .backbtn:active{transform:scale(.97)}
+  .backbtn svg{width:14px;height:14px}
+  .deckhead .brand{font-size:10.5px;letter-spacing:.18em;color:#5b6068}
+  .deckhead .brand svg{width:16px;height:16px}
+  .deckcount{justify-self:end;font-size:10.5px;letter-spacing:.08em;color:#9298a0;font-variant-numeric:tabular-nums}
+  .deckcount b{color:#4c5158;font-weight:600}
+
+  .deckmain{
+    width:min(1180px, calc(100% - 40px));
+    margin:0 auto;
+    padding:clamp(6px,2vh,26px) 0 clamp(30px,5vh,60px);
+    display:grid;
+    grid-template-columns:minmax(220px, 300px) minmax(0, 1fr);
+    align-items:center;
+    gap:clamp(24px, 4vw, 64px);
+    min-height:calc(100svh - 120px);
+  }
+
+  .info{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .cover{
+    width:100%;
+    aspect-ratio:1;
+    border-radius:2px;
+    overflow:hidden;
+    background:var(--frost);
+    box-shadow:0 34px 60px -40px rgba(36,38,43,.7), 0 2px 8px -4px rgba(36,38,43,.25), 0 0 0 1px rgba(36,38,43,.06);
+    transform:translateZ(0);
+  }
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .meta{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .kicker{font-size:9px;letter-spacing:.2em;color:#9298a0;font-weight:550;margin-bottom:2px}
+  .meta h1{
+    margin:0;
+    font-size:clamp(22px,3.1vw,32px);
+    line-height:1.14;
+    letter-spacing:-.03em;
+    font-weight:650;
+    word-break:break-word;
+  }
+  .meta .who{margin:0;font-size:12.5px;color:#555a62;letter-spacing:.01em}
+  .meta .album{margin:0;font-size:10.5px;color:#9298a0;letter-spacing:.1em;text-transform:uppercase}
+  .meta .amlink{
+    margin-top:8px;
+    align-self:flex-start;
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:10.5px;color:#8a9099;text-decoration:none;
+    letter-spacing:.02em;
+    border-bottom:1px solid transparent;padding-bottom:2px;
+    transition:color .2s,border-color .2s;
+  }
+  .meta .amlink:hover{color:#4c5158;border-color:rgba(36,38,43,.2)}
+  .meta .amlink svg{width:11px;height:11px;opacity:.8}
+
+  .deckside{min-width:0;display:flex;flex-direction:column}
+
+  .deck{
+    position:relative;
+    width:100%;
+    aspect-ratio:1.62 / 1;
+    border-radius:26px;
+    background:
+      linear-gradient(158deg, #ffffff 0%, #f7f8fa 42%, #eef0f3 78%, #e7e9ed 100%);
+    border:1px solid #e3e6eb;
+    box-shadow:
+      0 50px 80px -50px rgba(36,38,43,.5),
+      0 2px 4px -2px rgba(36,38,43,.12),
+      inset 0 2px 0 rgba(255,255,255,.95),
+      inset 0 -2px 6px rgba(36,38,43,.045);
+    isolation:isolate;
+    touch-action:manipulation;
+  }
+  .deck::before{
+    content:"";
+    position:absolute;inset:7px;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,.8);
+    box-shadow:inset 0 0 0 1px rgba(36,38,43,.035);
+    pointer-events:none;
+  }
+  .screw{
+    position:absolute;width:9px;height:9px;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%, #fdfeff, #d7dbe1 48%, #a7adb6 78%, #e8eaee);
+    box-shadow:inset 0 1px 0 #fff, 0 1px 1px rgba(36,38,43,.2);
+    z-index:4;
+  }
+  .screw::after{
+    content:"";position:absolute;left:1px;right:1px;top:50%;height:1px;
+    background:rgba(36,38,43,.28);transform:rotate(-24deg);
+  }
+  .screw.tl{left:10px;top:10px}
+  .screw.tr{right:10px;top:10px}
+  .screw.bl{left:10px;bottom:10px}
+  .screw.br{right:10px;bottom:10px}
+
+  .platter{
+    position:absolute;
+    left:5.5%;
+    top:50%;
+    width:59%;
+    aspect-ratio:1;
+    transform:translateY(-50%);
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 50%,
+        #f6f7f9 0 41%,
+        #eceef2 41.5% 43.4%,
+        #d3d7dd 43.8% 45.2%,
+        #fbfcfd 45.6% 49.4%,
+        #e2e5ea 49.8% 51.2%,
+        #f7f8fa 51.6% 100%);
+    box-shadow:
+      inset 0 8px 20px rgba(36,38,43,.10),
+      inset 0 -3px 8px rgba(255,255,255,.95),
+      inset 0 0 0 1px rgba(255,255,255,.7),
+      0 22px 36px -28px rgba(36,38,43,.55);
+    z-index:2;
+  }
+  .platter::after{
+    content:"";
+    position:absolute;inset:4.6%;
+    border-radius:50%;
+    box-shadow:inset 0 2px 6px rgba(36,38,43,.12), inset 0 -1px 0 #fff;
+    pointer-events:none;
+  }
+  .vinyl{
+    position:absolute;
+    left:50%;top:50%;
+    width:90%;
+    aspect-ratio:1;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255,255,255,.13), rgba(255,255,255,0) 42%),
+      repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.062) 0 1px, rgba(0,0,0,0) 1px 3.4px),
+      radial-gradient(circle at 50% 50%, #141414 0 30%, #0a0a0b 62%, #141416 100%);
+    box-shadow:
+      0 14px 26px -18px rgba(0,0,0,.8),
+      inset 0 0 0 1px rgba(255,255,255,.06),
+      inset 0 0 24px rgba(0,0,0,.9);
+    display:grid;
+    place-items:center;
+    will-change:transform;
+  }
+  .vinyl::before{
+    content:"";
+    position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 210deg, rgba(255,255,255,.10), rgba(255,255,255,0) 18%, rgba(255,255,255,0) 52%, rgba(255,255,255,.07) 68%, rgba(255,255,255,0) 84%);
+    opacity:.9;
+    pointer-events:none;
+  }
+  .vinyl .label{
+    position:relative;
+    width:33%;
+    aspect-ratio:1;
+    border-radius:50%;
+    background-size:cover;
+    background-position:center;
+    box-shadow:0 0 0 1px rgba(255,255,255,.14), inset 0 0 0 3px rgba(255,255,255,.06);
+    overflow:hidden;
+  }
+  .vinyl .label::after{
+    content:"";position:absolute;inset:0;border-radius:50%;
+    box-shadow:inset 0 0 12px rgba(0,0,0,.35);
+  }
+  .spindle{
+    position:absolute;left:50%;top:50%;
+    width:2.6%;aspect-ratio:1;border-radius:50%;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle at 38% 32%, #fff, #cfd4db 55%, #8f959e 100%);
+    box-shadow:0 0 0 1px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.4);
+    z-index:3;
+  }
+  .vinyl.is-spinning{animation:spin 1.8s linear infinite}
+  @keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+  .tonearm{
+    position:absolute;
+    left:82%;
+    top:20%;
+    width:0;height:0;
+    transform:rotate(var(--arm-rot, 94deg));
+    transform-origin:0 0;
+    transition:transform .6s cubic-bezier(.32,.9,.28,1);
+    z-index:6;
+    will-change:transform;
+    filter:drop-shadow(3px 8px 6px rgba(36,38,43,.14));
+  }
+  .tonearm.is-dragging{transition:none}
+  .arm-hit{
+    position:absolute;
+    left:-22px;top:-22px;
+    width:44px;
+    height:calc(var(--arm-len, 180px) + 52px);
+    border-radius:26px;
+    background:transparent;
+    cursor:grab;
+    touch-action:none;
+  }
+  .tonearm.is-dragging .arm-hit{cursor:grabbing}
+  .arm-counter{
+    position:absolute;
+    left:-8px;top:-34px;
+    width:16px;height:28px;border-radius:8px;
+    background:linear-gradient(90deg,#fbfcfd,#ced3da 38%,#939aa3 58%,#e6e9ed 82%,#b3b9c1);
+    box-shadow:0 2px 4px rgba(36,38,43,.22), inset 0 1px 0 #fff;
+  }
+  .arm-counter,.arm-tube,.arm-head,.arm-pivot{pointer-events:none}
+  .arm-tube{
+    position:absolute;
+    left:-2.5px;top:0;
+    width:5px;
+    height:var(--arm-len, 180px);
+    border-radius:3px;
+    background:linear-gradient(90deg,#fdfdff,#d5dae0 30%,#9ea5ae 52%,#e9ecef 76%,#b6bcc4);
+    box-shadow:0 1px 2px rgba(36,38,43,.2);
+  }
+  .arm-head{
+    position:absolute;
+    left:-9px;
+    top:calc(var(--arm-len, 180px) - 3px);
+    width:18px;height:30px;
+    border-radius:4px;
+    background:linear-gradient(158deg,#fdfeff,#dfe3e8 45%,#a8aeb7 78%,#e9ecef);
+    box-shadow:0 3px 6px rgba(36,38,43,.26), inset 0 1px 0 #fff;
+  }
+  .arm-head::after{
+    content:"";
+    position:absolute;
+    left:-4px;bottom:-6px;
+    width:9px;height:9px;
+    border-radius:2px;
+    background:linear-gradient(150deg,#cfd4db,#7f858e);
+    box-shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+  .arm-pivot{
+    position:absolute;
+    left:-18px;top:-18px;
+    width:36px;height:36px;
+    border-radius:50%;
+    display:grid;place-items:center;
+    background:radial-gradient(circle at 36% 30%, #ffffff, #dfe3e8 42%, #a9afb8 72%, #eef0f3 100%);
+    box-shadow:0 5px 12px -4px rgba(36,38,43,.35), inset 0 1px 0 #fff, 0 0 0 1px rgba(36,38,43,.05);
+    z-index:2;
+  }
+  .arm-pivot::after{
+    content:"";
+    width:11px;height:11px;border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #fbfcfd, #b8bec6 60%, #8c929b);
+    box-shadow:inset 0 1px 0 #fff;
+  }
+
+  .deckmark{
+    position:absolute;
+    left:68%;
+    top:62%;
+    z-index:3;
+    display:flex;flex-direction:column;gap:5px;
+    color:#8f959d;
+    pointer-events:none;
+  }
+  .deckmark b{font-size:10px;letter-spacing:.2em;font-weight:600;color:#7c828b}
+  .deckmark span{font-size:7.5px;letter-spacing:.16em}
+  .status{
+    position:absolute;
+    right:5%;bottom:6%;
+    z-index:3;
+    display:flex;align-items:center;gap:6px;
+    font-size:8.5px;letter-spacing:.14em;color:#8f959d;
+    font-variant-numeric:tabular-nums;
+    pointer-events:none;
+    white-space:nowrap;
+  }
+  .status .dot{
+    width:4px;height:4px;border-radius:50%;
+    background:#b8bec6;
+    box-shadow:0 0 0 3px rgba(36,38,43,.05);
+    transition:background .3s, box-shadow .3s;
+  }
+  .deck.is-playing .status .dot,
+  .status.is-playing .dot{background:#3f9d6b;box-shadow:0 0 0 3px rgba(63,157,107,.14)}
+  .status.is-error{color:#b4544a}
+
+  .deckplay{
+    position:absolute;
+    left:4.5%;bottom:6.5%;
+    width:42px;height:42px;
+    border-radius:50%;
+    display:grid;place-items:center;
+    color:#5b6068;
+    border:1px solid rgba(36,38,43,.09);
+    background:linear-gradient(180deg,#fff,#f5f6f8);
+    box-shadow:0 8px 18px -14px rgba(36,38,43,.6), inset 0 1px 0 #fff;
+    z-index:4;
+    transition:transform .18s var(--ease), color .2s;
+  }
+  .deckplay:active{transform:scale(.95)}
+  .deckplay:focus:not(:focus-visible){outline:none}
+  .deckplay svg{width:16px;height:16px}
+  .deckplay .ic-pause{display:none}
+  .deckplay.is-playing .ic-play{display:none}
+  .deckplay.is-playing .ic-pause{display:block}
+
+  .hint{
+    margin:14px 0 0;
+    text-align:center;
+    font-size:10px;
+    letter-spacing:.03em;
+    color:#9aa0a8;
+    transition:opacity .3s;
+  }
+  .preview{
+    display:flex;align-items:center;gap:10px;
+    margin-top:12px;
+    padding:0 4px;
+    font-size:9px;
+    letter-spacing:.1em;
+    color:#a3a9b1;
+    font-variant-numeric:tabular-nums;
+  }
+  .preview .pline{flex:1;height:2px;border-radius:2px;background:var(--frost);overflow:hidden;min-width:40px}
+  .preview .pline i{display:block;height:100%;width:0;background:rgba(36,38,43,.45);border-radius:2px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px){
+    .deckmain{
+      width:min(720px, calc(100% - 32px));
+      grid-template-columns:1fr;
+      gap:clamp(18px,3.4vh,34px);
+      align-items:start;
+      min-height:0;
+      padding-top:4px;
+      padding-bottom:32px;
+    }
+    .info{
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr);
+      gap:16px;
+      align-items:center;
+    }
+    .cover{width:clamp(96px, 30vw, 190px)}
+    .meta{gap:4px}
+    .meta h1{font-size:clamp(19px,4.6vw,26px)}
+    .meta .kicker{margin-bottom:0}
+    .meta .amlink{margin-top:4px}
+    .deckside{margin-top:2px}
+    .deck{border-radius:22px}
+    .deckmark{left:66%;top:57%}
+  }
+  @media (max-width: 760px){
+    :root{--rec:min(66vw, 40vh, 300px); --gap-ratio:.60}
+    .topbar{height:50px;padding:0 18px;top:max(12px, env(safe-area-inset-top))}
+    .brand{font-size:10px;gap:8px;letter-spacing:.16em}
+    .brand svg{width:16px;height:16px}
+    .collection{font-size:9px;letter-spacing:.12em;gap:6px}
+    .collection strong{font-size:12px}
+    .stage{padding-top:66px;padding-bottom:118px}
+    .stage-hint{font-size:9.5px;margin-top:18px}
+    .bottombar{
+      border-radius:22px;min-height:76px;
+      grid-template-columns:auto minmax(0,1fr) auto auto;
+      gap:10px;padding:10px 12px 16px;
+      bottom:max(12px, env(safe-area-inset-bottom));
+    }
+    .bottombar .progress{position:absolute;left:18px;right:18px;bottom:8px;height:2px;min-width:0}
+    .position-badge{width:32px;height:32px;font-size:10px}
+    .now .title{font-size:13px}
+    .now .label{font-size:8px}
+    .now .artist{font-size:10px}
+    .total{font-size:9.5px}
+    .nav{gap:6px}
+    .nav button{width:32px;height:32px}
+    .deckhead{width:calc(100% - 24px);padding-top:max(12px, env(safe-area-inset-top))}
+    .backbtn{height:34px;font-size:10px;padding:0 13px 0 10px;gap:6px}
+    .deckhead .brand span{display:none}
+    .deckhead .brand{gap:0}
+    .deckmain{width:calc(100% - 28px);gap:16px;padding-bottom:26px}
+    .deck{aspect-ratio:1.5 / 1;border-radius:20px}
+    .deckplay{width:36px;height:36px;left:4%;bottom:5.5%}
+    .deckplay svg{width:14px;height:14px}
+    .status{font-size:7.5px;right:4.5%;bottom:5%;letter-spacing:.1em}
+    .deckmark{display:none}
+    .deckmain{min-height:calc(100svh - 92px);align-content:center}
+    .hint{font-size:9px;margin-top:10px}
+    .preview{font-size:8.5px}
+    .cover{width:clamp(88px, 27vw, 150px)}
+    .meta h1{font-size:clamp(17px, 4.8vw, 23px)}
+    .meta .who{font-size:11.5px}
+    .meta .album{font-size:9px}
+  }
+  @media (max-height: 700px) and (max-width: 980px){
+    .info{grid-template-columns:auto minmax(0,1fr)}
+    .cover{width:clamp(74px, 22vw, 120px)}
+    .deck{aspect-ratio:1.75 / 1}
+    .deckmain{gap:12px}
+    .preview{display:none}
+  }
+  /* ---------- short screens (landscape phones) ---------- */
+  @media (max-height: 560px){
+    :root{--rec:min(44vh, 250px)}
+    .topbar{height:44px;top:max(8px, env(safe-area-inset-top));padding:0 18px}
+    .brand{font-size:9.5px;letter-spacing:.16em}
+    .collection{font-size:9px}
+    .stage{padding-top:56px;padding-bottom:84px}
+    .stage-hint{display:none}
+    .bottombar{min-height:58px;padding:8px 14px;bottom:max(8px, env(safe-area-inset-bottom))}
+    .position-badge{width:30px;height:30px;font-size:10px}
+    .now .title{font-size:12.5px}
+    .now .artist{font-size:10px}
+    .nav button{width:30px;height:30px}
+  }
+  @media (orientation: landscape) and (max-height: 560px){
+    .deckhead{padding-top:max(8px, env(safe-area-inset-top));padding-bottom:4px}
+    .backbtn{height:32px;font-size:10px;padding:0 12px 0 10px}
+    .deckmain{
+      grid-template-columns:minmax(140px, 210px) minmax(0, 1fr);
+      gap:18px;
+      min-height:0;
+      align-items:center;
+      width:calc(100% - 28px);
+      padding:2px 0 8px;
+    }
+    .info{display:flex;flex-direction:column;gap:8px;max-width:210px}
+    .cover{width:100%;max-width:190px}
+    .meta h1{font-size:17px}
+    .meta .kicker{font-size:8px}
+    .meta .who{font-size:10.5px}
+    .meta .album{font-size:8.5px}
+    .meta .amlink{font-size:9px;margin-top:2px}
+    .deck{height:calc(100svh - 104px);width:auto;max-width:100%;aspect-ratio:1.62;margin:0 auto}
+    .deckside{align-items:center;justify-content:center}
+    .hint,.preview{display:none}
+    .deckmark{display:none}
+    .deckplay{width:32px;height:32px}
+    .status{font-size:7px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .record,.rail-inner,.tonearm,.deckview,.vinyl{transition-duration:.01ms !important}
+    .vinyl.is-spinning{animation-duration:14s}
+  }
+</style>
+</head>
+<body>
+<main class="room" id="room" data-view="shelf">
+
+  <header class="topbar glass">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M6 12c0-1.7.7-3.2 1.8-4.2"></path><circle cx="12" cy="12" r="2"></circle><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"></path></svg>
+      <span>RECORD ROOM</span>
+    </div>
+    <div class="collection" id="collection" aria-label="레코드 수">
+      <span>COLLECTION</span><strong id="totalTop">0</strong><span>RECORDS</span>
+    </div>
+  </header>
+
+  <section class="stage" id="stage" aria-label="LP 진열대">
+    <div class="rail">
+      <div class="rail-inner" id="rail"></div>
+    </div>
+    <p class="stage-hint"><b>드래그</b>하거나 <b>← →</b> 로 넘겨 보세요 · 커버를 누르면 턴테이블이 열립니다</p>
+  </section>
+
+  <footer class="bottombar glass" id="bottombar">
+    <div class="position-badge" id="posBadge">01</div>
+    <button type="button" class="now" id="openBtn" aria-label="턴테이블 열기">
+      <span class="label">NOW IN VIEW</span>
+      <span class="title" id="nowTitle">—</span>
+      <span class="artist" id="nowArtist">보이넥스트도어</span>
+    </button>
+    <div class="progress" role="progressbar" aria-label="컬렉션 내 현재 위치" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1" id="bar"><i id="barFill"></i></div>
+    <div class="total" id="totalBottom">0</div>
+    <div class="nav">
+      <button type="button" id="prev" aria-label="이전 레코드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <button type="button" id="next" aria-label="다음 레코드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+    </div>
+  </footer>
+
+  <section class="deckview" id="deckview" aria-label="LP 감상 화면" aria-hidden="true">
+    <div class="deckhead">
+      <button type="button" class="backbtn" id="back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
+        <span>보관함</span>
+      </button>
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M6 12c0-1.7.7-3.2 1.8-4.2"></path><circle cx="12" cy="12" r="2"></circle><path d="M18 12c0 1.7-.7 3.2-1.8 4.2"></path></svg>
+        <span>RECORD ROOM</span>
+      </div>
+      <div class="deckcount"><b id="deckIndex">01</b> / <span id="deckTotal">0</span></div>
+    </div>
+
+    <div class="deckmain">
+      <div class="info">
+        <div class="cover"><img id="deckCover" alt="" width="600" height="600"></div>
+        <div class="meta">
+          <div class="kicker">NOW ON THE DECK</div>
+          <h1 id="deckTitle">—</h1>
+          <p class="who">보이넥스트도어</p>
+          <p class="album" id="deckAlbum">—</p>
+          <a class="amlink" id="deckLink" href="#" target="_blank" rel="noopener noreferrer">
+            Apple Music에서 듣기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="deckside">
+        <div class="deck" id="deck">
+          <span class="screw tl" aria-hidden="true"></span>
+          <span class="screw tr" aria-hidden="true"></span>
+          <span class="screw bl" aria-hidden="true"></span>
+          <span class="screw br" aria-hidden="true"></span>
+
+          <div class="platter">
+            <div class="vinyl" id="vinyl">
+              <div class="label" id="vinylLabel"></div>
+            </div>
+            <div class="spindle"></div>
+          </div>
+
+          <div class="deckmark" aria-hidden="true">
+            <b>RECORD ROOM</b>
+            <span>REFERENCE DECK · 33⅓</span>
+          </div>
+
+          <div class="tonearm" id="tonearm" role="button" tabindex="0" aria-label="톤암 — 눌러서 레코드 재생">
+            <div class="arm-hit" id="armhit"></div>
+            <div class="arm-counter" aria-hidden="true"></div>
+            <div class="arm-tube" aria-hidden="true"></div>
+            <div class="arm-head" aria-hidden="true"></div>
+            <div class="arm-pivot" aria-hidden="true"></div>
+          </div>
+
+          <div class="status" id="status" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">33⅓ RPM · READY</span></div>
+
+          <button type="button" class="deckplay" id="deckplay" aria-label="미리듣기 재생">
+            <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"></path></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"></path></svg>
+          </button>
+        </div>
+
+        <p class="hint" id="hint">톤암을 잡아 LP 위로 옮기면 레코드가 회전합니다</p>
+        <div class="preview" aria-hidden="true">
+          <span>PREVIEW</span>
+          <span class="pline"><i id="previewFill"></i></span>
+          <span id="previewTime">0:00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<audio id="audio" preload="none" playsinline></audio>
+
+<script>
+(function(){
+  "use strict";
+  var TRACKS = [
+    {"title":"But I Like You","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a2/4d/37/a24d3783-f68c-e6d6-29cf-eeac6e52624b/mzaf_13400901666892622109.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-i-like-you/1688299356?i=1688299357&uo=4","releaseDate":"2023-05-30","duration":137,"kind":"single","trackId":1688299357,"collectionId":"1688299356"},
+    {"title":"One and Only","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/d5/84/59d5845e-205d-e498-b739-01547017586f/mzaf_809721726696705578.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/one-and-only/1688299356?i=1688299360&uo=4","releaseDate":"2023-05-30","duration":168,"kind":"single","trackId":1688299360,"collectionId":"1688299356"},
+    {"title":"Serenade","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/40/34/e5403447-2f64-088c-0cd1-883b31b71c3a/mzaf_9547028803699410388.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/serenade/1688299356?i=1688299362&uo=4","releaseDate":"2023-05-30","duration":184,"kind":"single","trackId":1688299362,"collectionId":"1688299356"},
+    {"title":"Crying","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b5/8b/ca/b58bcaca-b82b-0c22-95d3-3bc88aebabf8/mzaf_5817851339884456465.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/crying/1703655103?i=1703655331&uo=4","releaseDate":"2023-09-04","duration":183,"kind":"ep","trackId":1703655331,"collectionId":"1703655103"},
+    {"title":"But Sometimes","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cd/53/82/cd538214-aabf-3b0e-a6a1-4da85bcb7ac8/mzaf_1861432265805225647.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-sometimes/1703655103?i=1703655446&uo=4","releaseDate":"2023-09-04","duration":175,"kind":"ep","trackId":1703655446,"collectionId":"1703655103"},
+    {"title":"ABCDLOVE","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b4/42/e1/b442e12d-3dd6-6fdb-1f58-1cd2f08b485a/mzaf_6364860628828563154.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/abcdlove/1703655103?i=1703655455&uo=4","releaseDate":"2023-09-04","duration":158,"kind":"ep","trackId":1703655455,"collectionId":"1703655103"},
+    {"title":"Fadeaway","artist":"보이넥스트도어","album":"Fadeaway · GARBAGE TIME OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/69/9c/ca/699cca63-c3ac-7d2b-4d87-8c7b88e65356/191953313634.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3b/0c/82/3b0c82ec-995c-df64-b70c-2206205cd759/mzaf_329694295918501090.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/fadeaway/1714939004?i=1714939005&uo=4","releaseDate":"2023-11-07","duration":173,"kind":"ost","trackId":1714939005,"collectionId":"1714939004"},
+    {"title":"OUR","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/2d/d5/d42dd587-3a24-1128-9a85-9359a915ab06/mzaf_12476894569897734733.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/our/1738692227?i=1738692229&uo=4","releaseDate":"2024-04-15","duration":156,"kind":"ep","trackId":1738692229,"collectionId":"1738692227"},
+    {"title":"Amnesia","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/ca/99/2eca99b5-51f2-5b44-0a05-8800761b00cb/mzaf_6603730416135306234.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/amnesia/1738692227?i=1738692230&uo=4","releaseDate":"2024-04-15","duration":170,"kind":"ep","trackId":1738692230,"collectionId":"1738692227"},
+    {"title":"So let's go see the stars","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/52/f7/d5/52f7d51c-c49a-d1de-324c-d9eda999da6d/mzaf_1420307224624168642.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/so-lets-go-see-the-stars/1738692227?i=1738692244&uo=4","releaseDate":"2024-04-15","duration":203,"kind":"ep","trackId":1738692244,"collectionId":"1738692227"},
+    {"title":"Earth, Wind & Fire","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/9b/ac/709bac30-5bad-1794-5869-3e7720f8202d/mzaf_5658452199662629014.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire/1738692227?i=1738692253&uo=4","releaseDate":"2024-04-15","duration":179,"kind":"ep","trackId":1738692253,"collectionId":"1738692227"},
+    {"title":"l i f e i s c o o l","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/34/05/0e34056f-0bd5-b574-a1a0-140b28d28afd/mzaf_8787401755447088489.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/l-i-f-e-i-s-c-o-o-l/1738692227?i=1738692486&uo=4","releaseDate":"2024-04-15","duration":199,"kind":"ep","trackId":1738692486,"collectionId":"1738692227"},
+    {"title":"Dear. My Darling","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/50/89/80/50898022-f6af-3698-7711-84456b54e655/mzaf_9206636253231196439.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dear-my-darling/1738692227?i=1738692487&uo=4","releaseDate":"2024-04-15","duration":100,"kind":"ep","trackId":1738692487,"collectionId":"1738692227"},
+    {"title":"Earth, Wind & Fire (English Ver.)","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/3d/1e/103d1efd-0dc9-d6ee-1a7c-da00eccf0bc3/mzaf_11854657753501625766.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire-english-ver/1738692227?i=1738692490&uo=4","releaseDate":"2024-04-15","duration":179,"kind":"ep","trackId":1738692490,"collectionId":"1738692227"},
+    {"title":"Lucky Charm","artist":"보이넥스트도어","album":"Miss Night and Day OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1d/94/2a/1d942aa9-976f-e06c-114b-523d0789be76/5021732422170.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/44/da/b6/44dab628-cef9-15ae-6af9-c30289a1d8e5/mzaf_11801356747657031511.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/lucky-charm/1754078720?i=1754078721&uo=4","releaseDate":"2024-06-29","duration":190,"kind":"ost","trackId":1754078721,"collectionId":"1754078720"},
+    {"title":"One and Only (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/f3/dc/90f3dc57-267b-3a54-f509-c3d2914cac83/mzaf_12578499441948218966.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/one-and-only-japanese-version/1754515377?i=1754515378&uo=4","releaseDate":"2024-07-10","duration":169,"kind":"jp","trackId":1754515378,"collectionId":"1754515377"},
+    {"title":"Earth, Wind & Fire (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/94/e0/0694e013-eff4-fa3b-1a0e-d327656c2aef/mzaf_2613309529482977253.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire-japanese-version/1754515377?i=1754515381&uo=4","releaseDate":"2024-07-10","duration":179,"kind":"jp","trackId":1754515381,"collectionId":"1754515377"},
+    {"title":"But Sometimes (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/e5/a1/1fe5a155-ba8c-9633-2a61-6081dd28724c/mzaf_4637011722837685138.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-sometimes-japanese-version/1754515377?i=1754515391&uo=4","releaseDate":"2024-07-10","duration":175,"kind":"jp","trackId":1754515391,"collectionId":"1754515377"},
+    {"title":"GOOD DAY","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/86/75/0e867587-9c5e-22aa-f870-6c58e4960181/mzaf_15635786942352713387.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/good-day/1754515377?i=1754515392&uo=4","releaseDate":"2024-07-10","duration":172,"kind":"jp","trackId":1754515392,"collectionId":"1754515377"},
+    {"title":"Dangerous","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/36/40/e23640b4-710e-2f51-c050-e61e6d90cfeb/mzaf_2683159328799596359.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dangerous/1765199811?i=1765199816&uo=4","releaseDate":"2024-09-09","duration":144,"kind":"ep","trackId":1765199816,"collectionId":"1765199811"},
+    {"title":"Gonna Be A Rock","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/57/72/1d/57721d08-16b9-2d0a-c098-391dba671999/mzaf_240891535500235614.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/gonna-be-a-rock/1765199811?i=1765199825&uo=4","releaseDate":"2024-09-09","duration":197,"kind":"ep","trackId":1765199825,"collectionId":"1765199811"},
+    {"title":"SKIT","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/93/a3/80/93a3807b-89ce-3973-9f27-901ec74e85b2/mzaf_9143805200668937995.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/skit/1765199811?i=1765199831&uo=4","releaseDate":"2024-09-09","duration":67,"kind":"ep","trackId":1765199831,"collectionId":"1765199811"},
+    {"title":"Nice Guy","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/04/c4/ab04c4c6-94de-c4a6-20f8-acda2135af96/mzaf_13993952372532911340.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy/1765199811?i=1765199947&uo=4","releaseDate":"2024-09-09","duration":165,"kind":"ep","trackId":1765199947,"collectionId":"1765199811"},
+    {"title":"20","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/de/67/af/de67afa5-4cc5-fb5b-1569-606551aa47b4/mzaf_10051970284616873462.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/20/1765199811?i=1765199955&uo=4","releaseDate":"2024-09-09","duration":168,"kind":"ep","trackId":1765199955,"collectionId":"1765199811"},
+    {"title":"Call Me","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c2/9b/06/c29b06ca-60ab-a598-b47b-8a976a96f564/mzaf_2244514751128216506.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/call-me/1765199811?i=1765199958&uo=4","releaseDate":"2024-09-09","duration":178,"kind":"ep","trackId":1765199958,"collectionId":"1765199811"},
+    {"title":"Nice Guy (English Ver.)","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f9/e1/71/f9e17190-f41e-60f6-fe13-e5a765012a09/mzaf_15194181343643352804.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy-english-ver/1765199811?i=1765200178&uo=4","releaseDate":"2024-09-09","duration":165,"kind":"ep","trackId":1765200178,"collectionId":"1765199811"},
+    {"title":"It's Beginning To Look A Lot Like Christmas","artist":"보이넥스트도어","album":"Digital Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/45/32/7345320e-7982-2b58-134c-69bb332efcdc/198704205507_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fd/b4/da/fdb4da83-7ad7-c67d-4495-c254053690b1/mzaf_11961524765578392634.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/its-beginning-to-look-a-lot-like-christmas/1775992380?i=1775992383&uo=4","releaseDate":"2024-10-31","duration":134,"kind":"single","trackId":1775992383,"collectionId":"1775992380"},
+    {"title":"IF I SAY, I LOVE YOU (Japanese Ver.)","artist":"보이넥스트도어","album":"IF I SAY, I LOVE YOU · JP Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/0f/9d/450f9d37-87db-aae6-f2dd-3c3bbc8f56b4/24UM1IM43371.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/74/c6/20/74c62010-f0bf-1d1a-3ee2-5abb8edbbe2a/mzaf_5034070103640769597.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/if-i-say-i-love-you-japanese-ver/1791454629?i=1791454630&uo=4","releaseDate":"2025-01-31","duration":162,"kind":"jp","trackId":1791454630,"collectionId":"1791454629"},
+    {"title":"Never Loved This Way Before","artist":"보이넥스트도어","album":"Never Loved This Way Before · OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/15/67/a1/1567a1bf-63ff-68c6-86fd-441c11e621a7/191953428086.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/0b/25/4b0b257b-6508-7e35-acf2-af2b2b0378b5/mzaf_15664571300517311193.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/never-loved-this-way-before/1801666531?i=1801666532&uo=4","releaseDate":"2025-03-14","duration":265,"kind":"ost","trackId":1801666532,"collectionId":"1801666531"},
+    {"title":"123-78","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/36/cc/ab/36ccab3c-b8cf-8908-0290-04ab95711939/mzaf_12748739853634545583.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/123-78/1811077675?i=1811077676&uo=4","releaseDate":"2025-05-13","duration":160,"kind":"ep","trackId":1811077676,"collectionId":"1811077675"},
+    {"title":"I Feel Good","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/47/5a/d1475aae-25d8-f625-cb89-da1aadbf42d8/mzaf_14225543863483601609.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good/1811077675?i=1811077679&uo=4","releaseDate":"2025-05-13","duration":155,"kind":"ep","trackId":1811077679,"collectionId":"1811077675"},
+    {"title":"Step By Step","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/c8/e5/dec8e552-b0b8-9906-6634-7d8e4a576a9e/mzaf_7628306110832422796.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/step-by-step/1811077675?i=1811077680&uo=4","releaseDate":"2025-05-13","duration":149,"kind":"ep","trackId":1811077680,"collectionId":"1811077675"},
+    {"title":"Is That True?","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/13/15/26/1315263c-ea1b-8c9a-e8f3-df468b640f02/mzaf_9120670733406001351.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/is-that-true/1811077675?i=1811077686&uo=4","releaseDate":"2025-05-13","duration":129,"kind":"ep","trackId":1811077686,"collectionId":"1811077675"},
+    {"title":"Next Mistake","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/40/49/ec4049c8-ddc8-a83e-f8be-f0aeebec3fbe/mzaf_16578523807821915462.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/next-mistake/1811077675?i=1811077688&uo=4","releaseDate":"2025-05-13","duration":139,"kind":"ep","trackId":1811077688,"collectionId":"1811077675"},
+    {"title":"IF I SAY, I LOVE YOU","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/6b/ae/ea6bae66-e3d4-0dae-168b-4bd69ee4b46e/mzaf_14652601058174111853.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/if-i-say-i-love-you/1811077675?i=1811077690&uo=4","releaseDate":"2025-05-13","duration":162,"kind":"ep","trackId":1811077690,"collectionId":"1811077675"},
+    {"title":"I Feel Good (English Ver.)","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2c/d1/a5/2cd1a538-93c7-14b6-9ed1-a9670227274a/mzaf_18162983117441664276.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good-english-ver/1811077675?i=1811077693&uo=4","releaseDate":"2025-05-13","duration":155,"kind":"ep","trackId":1811077693,"collectionId":"1811077675"},
+    {"title":"Count To Love","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/1e/b6/4e1eb6ab-cd6c-e495-4f22-9a0276d6b04c/mzaf_12230512467288025037.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/count-to-love/1830959888?i=1830959889&uo=4","releaseDate":"2025-08-18","duration":158,"kind":"jp","trackId":1830959889,"collectionId":"1830959888"},
+    {"title":"I Feel Good (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/f2/57/1af25797-d09f-f3d6-39aa-988337deca04/mzaf_11968848103891784386.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good-japanese-version/1830959888?i=1830959890&uo=4","releaseDate":"2025-08-18","duration":155,"kind":"jp","trackId":1830959890,"collectionId":"1830959888"},
+    {"title":"Nice Guy (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e4/d1/15/e4d11562-bfb9-f700-c1ca-db6a8c5df63f/mzaf_8919963734684427829.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy-japanese-version/1830959888?i=1830959891&uo=4","releaseDate":"2025-08-18","duration":165,"kind":"jp","trackId":1830959891,"collectionId":"1830959888"},
+    {"title":"Dangerous (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/81/83/50/81835020-e65e-7436-2f51-826b353d150d/mzaf_7971441312746769325.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dangerous-japanese-version/1830959888?i=1830959893&uo=4","releaseDate":"2025-08-18","duration":144,"kind":"jp","trackId":1830959893,"collectionId":"1830959888"},
+    {"title":"Ruin My Life","artist":"보이넥스트도어","album":"EXchange4 OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f7/e7/62/f7e76212-75a6-bd42-7013-128b5651d693/888272161809_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/5c/c5/385cc53f-73e4-080c-d742-a907e62f49e4/mzaf_18175420617570610915.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/ruin-my-life/1843016487?i=1843016490&uo=4","releaseDate":"2025-10-01","duration":185,"kind":"ost","trackId":1843016490,"collectionId":"1843016487"},
+    {"title":"Live In Paris","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/db/e6/70dbe6dc-2e67-366e-e865-00d9ac3c99e3/mzaf_13836634650591311348.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/live-in-paris/1844393312?i=1844393478&uo=4","releaseDate":"2025-10-20","duration":117,"kind":"ep","trackId":1844393478,"collectionId":"1844393312"},
+    {"title":"Hollywood Action","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/17/f4/1117f45e-4b82-235b-bf2a-331855adc040/mzaf_16536375592881140374.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/hollywood-action/1844393312?i=1844393484&uo=4","releaseDate":"2025-10-20","duration":148,"kind":"ep","trackId":1844393484,"collectionId":"1844393312"},
+    {"title":"JAM!","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ce/d5/ca/ced5caac-0b69-f13c-3dee-c5a29ad5d98b/mzaf_16430473210644348920.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/jam/1844393312?i=1844393493&uo=4","releaseDate":"2025-10-20","duration":148,"kind":"ep","trackId":1844393493,"collectionId":"1844393312"},
+    {"title":"Bathroom","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/82/7a/cf/827acf74-d5a7-b0ac-643a-d0e70cd8ef64/mzaf_505629728997452740.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/bathroom/1844393312?i=1844393628&uo=4","releaseDate":"2025-10-20","duration":140,"kind":"ep","trackId":1844393628,"collectionId":"1844393312"},
+    {"title":"As Time Goes By","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/14/2b/8a142b35-7db2-a57c-7fa4-3ff82f94fdbb/mzaf_7869272431704354864.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/as-time-goes-by/1844393312?i=1844393632&uo=4","releaseDate":"2025-10-20","duration":223,"kind":"ep","trackId":1844393632,"collectionId":"1844393312"},
+    {"title":"SAY CHEESE!","artist":"보이넥스트도어","album":"Digital Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d0/41/09/d041094a-8e9c-ceed-3a54-2265bd0fdfaa/25UM1IM67987.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ee/9e/e1/ee9ee187-8791-a00f-8ff1-bbfb7abc7d12/mzaf_10344573586288562777.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/say-cheese/1849113580?i=1849113581&uo=4","releaseDate":"2025-11-10","duration":172,"kind":"single","trackId":1849113581,"collectionId":"1849113580"},
+    {"title":"No Doubt","artist":"보이넥스트도어","album":"Perfect Crown OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/e9/ed/0ae9ed14-0e70-96e5-9714-5c7e386cdb9e/cover_KM0024496_1.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/b9/0b/2fb90b99-6f46-9c49-f4c0-67b0cde55c83/mzaf_2693126870623343264.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/no-doubt/1893559925?i=1893559926&uo=4","releaseDate":"2026-04-17","duration":224,"kind":"ost","trackId":1893559926,"collectionId":"1893559925"},
+    {"title":"06070","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/3c/36/ae3c36b8-4420-5354-5f6e-26d256fc0b31/mzaf_3325925277328741562.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/06070/1896255247?i=6766256688&uo=4","releaseDate":"2026-06-08","duration":203,"kind":"album","trackId":6766256688,"collectionId":"1896255247"},
+    {"title":"VIRAL","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ee/f0/08/eef00805-3248-a774-4990-367e7d405460/mzaf_3098966573320952594.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral/1896255247?i=6766256692&uo=4","releaseDate":"2026-06-08","duration":199,"kind":"album","trackId":6766256692,"collectionId":"1896255247"},
+    {"title":"ddok ddok ddok","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b2/b8/d1/b2b8d18b-94dd-4560-88d8-f0cafc2e3494/mzaf_14485787983186821104.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/ddok-ddok-ddok/1896255247?i=6766256696&uo=4","releaseDate":"2026-06-08","duration":155,"kind":"album","trackId":6766256696,"collectionId":"1896255247"},
+    {"title":"ADIOS!","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/a1/1e/52a11eab-2752-96c5-818e-cf87dbd6f864/mzaf_13195498361425997614.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/adios/1896255247?i=6766256699&uo=4","releaseDate":"2026-06-08","duration":167,"kind":"album","trackId":6766256699,"collectionId":"1896255247"},
+    {"title":"Upside Down","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/35/6d/50/356d5069-41dc-825e-a17e-06919c541b1f/mzaf_2678262591379562310.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/upside-down/1896255247?i=6766256705&uo=4","releaseDate":"2026-06-08","duration":158,"kind":"album","trackId":6766256705,"collectionId":"1896255247"},
+    {"title":"DIVE","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8e/8d/4b/8e8d4be0-5e91-6f9b-2230-c79cda4d36e2/mzaf_14767138969113163414.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dive/1896255247?i=6766256708&uo=4","releaseDate":"2026-06-08","duration":187,"kind":"album","trackId":6766256708,"collectionId":"1896255247"},
+    {"title":"Forever You","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/50/76/d8/5076d86f-bbc3-535e-ed18-70d24b6f6366/mzaf_16040873542999402555.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/forever-you/1896255247?i=6766256830&uo=4","releaseDate":"2026-06-08","duration":224,"kind":"album","trackId":6766256830,"collectionId":"1896255247"},
+    {"title":"I Wonder","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5d/83/6a/5d836a28-c733-45ea-7266-8c0aff0d5344/mzaf_10927823044809655501.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-wonder/1896255247?i=6766256831&uo=4","releaseDate":"2026-06-08","duration":198,"kind":"album","trackId":6766256831,"collectionId":"1896255247"},
+    {"title":"VIRAL (SANTOS BRAVOS Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a0/52/87/a0528714-75de-b361-6177-05c5b371306a/823375220268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/fe/7b/5efe7b14-4ddd-f687-bcc2-2d11ad13e4d6/mzaf_4705817244901173058.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-santos-bravos-remix/6778451308?i=6778451313&uo=4","releaseDate":"2026-06-22","duration":199,"kind":"remix","trackId":6778451313,"collectionId":"6778451308"},
+    {"title":"VIRAL (袁一琦YUAN YIQI Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ac/a3/0a/aca30a59-4aaa-dff8-c444-6eea1d69f35c/823375238812_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/11/a2/0011a2e4-f668-a66c-ed0e-d0c65930f8e8/mzaf_5492800097984524631.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-%E8%A2%81%E4%B8%80%E7%90%A6yuan-yiqi-remix/6782887676?i=6782887859&uo=4","releaseDate":"2026-06-29","duration":197,"kind":"remix","trackId":6782887859,"collectionId":"6782887676"},
+    {"title":"VIRAL (AiNA THE END Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/ee/11/a8ee114e-a259-2f26-8d50-e08b56d32a0e/823375238843_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/64/87/d4/6487d4b9-b229-f4df-9589-ce557378429e/mzaf_5247396765708617751.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-aina-the-end-remix/6785850857?i=6785850861&uo=4","releaseDate":"2026-07-05","duration":191,"kind":"remix","trackId":6785850861,"collectionId":"6785850857"},
+    {"title":"VIRAL (Alan Walker Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e1/81/79/e1817940-a3e6-9de0-a799-c36f6f77f28a/823375317845_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/b5/71/8db5712e-a676-72f2-5bb6-556969fd5b0c/mzaf_12800339719194416490.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-alan-walker-remix/6792787223?i=6792787224&uo=4","releaseDate":"2026-07-24","duration":194,"kind":"remix","trackId":6792787224,"collectionId":"6792787223"},
+    {"title":"ANIMAL","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b9/fa/98/b9fa98b5-7492-fafc-934e-91dd9acbc501/mzaf_9943764628643822604.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/animal/6806965442?i=6806965445&uo=4","releaseDate":"2026-09-28","duration":147,"kind":"album","trackId":6806965445,"collectionId":"6806965442"},
+    {"title":"CLICHE","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/55/15/1d55150c-b9a3-30dd-f1ce-ca1ea0debe71/mzaf_1409317777449214978.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/cliche/6806965442?i=6806965447&uo=4","releaseDate":"2026-09-28","duration":166,"kind":"album","trackId":6806965447,"collectionId":"6806965442"},
+    {"title":"Count To Love (Korean Ver.)","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8b/9a/51/8b9a510a-0cc6-1d44-efc5-f0a4c3d9fcb3/mzaf_3631690635659552387.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/count-to-love-korean-ver/6806965442?i=6806965827&uo=4","releaseDate":"2026-09-28","duration":159,"kind":"album","trackId":6806965827,"collectionId":"6806965442"},
+    {"title":"400 Years","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a4/8f/74/a48f74d4-7fe6-1b80-12a2-f0cf9627274d/mzaf_13735959021973169409.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/400-years/6806965442?i=6806965830&uo=4","releaseDate":"2026-09-28","duration":148,"kind":"album","trackId":6806965830,"collectionId":"6806965442"},
+    {"title":"Boom Boom Boom","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/6d/8b/896d8bcc-0f35-61dd-f1eb-21161e198394/mzaf_8948191643618902643.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/boom-boom-boom/6806965442?i=6806965835&uo=4","releaseDate":"2026-09-28","duration":176,"kind":"album","trackId":6806965835,"collectionId":"6806965442"},
+    {"title":"Fly Away","artist":"보이넥스트도어","album":"Pokémon | Wonder Voyage OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c2/f3/fc/c2f3fc67-337e-8291-e625-5f5a502da7ee/888272191554.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/21/35/70213596-8227-0c69-80b8-684482eb5a37/mzaf_5950067913858331869.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/fly-away/6826108768?i=6826108769&uo=4","releaseDate":"2026-10-30","duration":205,"kind":"ost","trackId":6826108769,"collectionId":"6826108768"}
+  ];
+
+  var room = document.getElementById('room');
+  var stage = document.getElementById('stage');
+  var rail = document.getElementById('rail');
+  var audio = document.getElementById('audio');
+  var vinyl = document.getElementById('vinyl');
+  var vinylLabel = document.getElementById('vinylLabel');
+  var tonearm = document.getElementById('tonearm');
+  var armhit = document.getElementById('armhit');
+  var deckEl = document.getElementById('deck');
+  var deckview = document.getElementById('deckview');
+  var statusEl = document.getElementById('status');
+  var statusText = document.getElementById('statusText');
+  var deckplay = document.getElementById('deckplay');
+  var previewFill = document.getElementById('previewFill');
+  var previewTime = document.getElementById('previewTime');
+
+  var N = TRACKS.length;
+  var current = 0;
+  var view = 'shelf';
+  var records = [];
+  var arm = { rest: 94, play: 68, current: 94, geo: null };
+  var drag = null;
+  var wheelAcc = 0, wheelLock = 0;
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- build shelf ---------- */
+  TRACKS.forEach(function(t, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'record';
+    b.dataset.i = i;
+    b.setAttribute('aria-label', t.title + ' — ' + t.artist + ' 열기');
+    var img = document.createElement('img');
+    img.src = t.cover;
+    img.alt = '';
+    img.width = 600; img.height = 600;
+    img.loading = (i < 5 ? 'eager' : 'lazy');
+    img.decoding = 'async';
+    img.draggable = false;
+    var sleeve = document.createElement('span'); sleeve.className = 'sleeve';
+    var gloss = document.createElement('span'); gloss.className = 'gloss';
+    var seam = document.createElement('span'); seam.className = 'seam';
+    sleeve.appendChild(img); sleeve.appendChild(gloss); sleeve.appendChild(seam);
+    b.appendChild(sleeve);
+    rail.appendChild(b);
+    records.push(b);
+  });
+
+  document.getElementById('totalTop').textContent = N;
+  document.getElementById('totalBottom').textContent = pad(N);
+  document.getElementById('deckTotal').textContent = pad(N);
+
+  function recordWidth(){
+    return records[0].getBoundingClientRect().width || 300;
+  }
+
+  function offsetTable(rec){
+    var t = [0];
+    var cursor = rec / 2 + 16;
+    for (var a = 1; a <= 8; a++){
+      var ang = Math.min(84, 76 + (a - 1) * 4);
+      var half = rec / 2 * Math.cos(ang * Math.PI / 180);
+      cursor += half + (a === 1 ? 14 : 9);
+      t.push(cursor);
+      cursor += half * 0.55;
+    }
+    return t;
+  }
+
+  function layout(){
+    var rec = recordWidth();
+    var gap = rec * (window.innerWidth <= 760 ? 0.55 : 0.58);
+    var offs = offsetTable(rec);
+    for (var i = 0; i < N; i++){
+      var el = records[i];
+      var k = i - current;
+      var a = Math.abs(k);
+      if (a > 8){
+        el.style.visibility = 'hidden';
+        el.style.pointerEvents = 'none';
+        el.style.transform = 'translate3d(' + (k * gap) + 'px,0,-200px)';
+        el.style.opacity = '0';
+        continue;
+      }
+      var dir = k === 0 ? 0 : (k > 0 ? 1 : -1);
+      var ang = a === 0 ? 0 : Math.min(84, 76 + (a - 1) * 4);
+      var x = dir * offs[a];
+      var z = a === 0 ? 60 : 10 - a * 22;
+      var sc = a === 0 ? 1 : Math.max(0.84, 1 - a * 0.015);
+      el.style.visibility = 'visible';
+      el.style.pointerEvents = a > 6 ? 'none' : 'auto';
+      el.style.opacity = a > 5 ? '0' : (a === 5 ? '0.55' : (a === 4 ? '0.85' : '1'));
+      el.style.zIndex = String(200 - a);
+      el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (a === 0 ? -8 : 0) + 'px,' + z + 'px) perspective(1600px) rotateY(' + ang + 'deg) scale(' + sc.toFixed(3) + ')';
+      el.classList.toggle('is-active', k === 0);
+      if (k === 0) el.setAttribute('aria-current', 'true');
+      else el.removeAttribute('aria-current');
+    }
+    var img = records[current].querySelector('img');
+    if (img) img.loading = 'eager';
+  }
+
+  function updateShelf(){
+    var t = TRACKS[current];
+    document.getElementById('posBadge').textContent = pad(current + 1);
+    document.getElementById('nowTitle').textContent = t.title;
+    document.getElementById('nowArtist').textContent = t.artist;
+    var bar = document.getElementById('bar');
+    bar.setAttribute('aria-valuemax', String(N));
+    bar.setAttribute('aria-valuenow', String(current + 1));
+    document.getElementById('barFill').style.width = ((current + 1) / N * 100).toFixed(2) + '%';
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === N - 1;
+    layout();
+    preloadAround();
+  }
+
+  function preloadAround(){
+    for (var d = -3; d <= 3; d++){
+      var i = current + d;
+      if (i < 0 || i >= N) continue;
+      var im = records[i].querySelector('img');
+      if (im && im.loading === 'lazy') im.loading = 'eager';
+    }
+  }
+
+  function go(delta){
+    var n = clamp(current + delta, 0, N - 1);
+    if (n === current) return;
+    current = n;
+    updateShelf();
+  }
+
+  /* ---------- shelf input ---------- */
+  document.getElementById('prev').addEventListener('click', function(){ go(-1); });
+  document.getElementById('openBtn').addEventListener('click', function(){ openDeck(); });
+  document.getElementById('next').addEventListener('click', function(){ go(1); });
+
+  stage.addEventListener('wheel', function(e){
+    var now = Date.now();
+    if (now - wheelLock < 130) return;
+    var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    wheelAcc += d;
+    if (Math.abs(wheelAcc) > 42){
+      go(wheelAcc > 0 ? 1 : -1);
+      wheelAcc = 0;
+      wheelLock = now;
+    }
+  }, { passive: true });
+
+  var suppressClick = false;
+
+  stage.addEventListener('pointerdown', function(e){
+    if (view !== 'shelf') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, moved: false, t: Date.now() };
+    stage.classList.add('is-dragging');
+  });
+
+  window.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x;
+    if (Math.abs(drag.dx) > 6 || Math.abs(e.clientY - drag.y) > 12) drag.moved = true;
+    if (!drag.moved) return;
+    rail.style.transform = 'translate3d(' + (drag.dx * 0.34).toFixed(1) + 'px,0,0)';
+    rail.style.opacity = String(Math.max(0.55, 1 - Math.abs(drag.dx) / 900));
+  }, { passive: true });
+
+  function endDrag(e){
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag; drag = null;
+    stage.classList.remove('is-dragging');
+    rail.style.transform = '';
+    rail.style.opacity = '';
+    if (d.moved && Math.abs(d.dx) > 44){
+      suppressClick = true;
+      setTimeout(function(){ suppressClick = false; }, 320);
+      go(d.dx < 0 ? 1 : -1);
+    }
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  rail.addEventListener('click', function(e){
+    if (suppressClick){ e.preventDefault(); return; }
+    var el = records[current];
+    var r = el.getBoundingClientRect();
+    var hitActive = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    var direct = e.target.closest ? e.target.closest('.record') : null;
+    if (direct && parseInt(direct.dataset.i, 10) === current){ openDeck(); return; }
+    if (hitActive){ openDeck(); return; }
+    var dir = e.clientX < r.left ? -1 : 1;
+    go(dir);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (view === 'shelf'){
+      if (e.key === 'ArrowLeft'){ e.preventDefault(); go(-1); }
+      else if (e.key === 'ArrowRight'){ e.preventDefault(); go(1); }
+    } else if (view === 'deck'){
+      if (e.key === 'Escape'){ e.preventDefault(); closeDeck(); }
+      else if (e.key === 'ArrowLeft'){ e.preventDefault(); stepTrack(-1); }
+      else if (e.key === 'ArrowRight'){ e.preventDefault(); stepTrack(1); }
+    }
+  });
+
+  /* ---------- deck ---------- */
+  function setStatus(text, state){
+    statusText.textContent = text;
+    statusEl.classList.toggle('is-playing', state === 'playing');
+    statusEl.classList.toggle('is-error', state === 'error');
+  }
+
+  function updateDeck(){
+    var t = TRACKS[current];
+    document.getElementById('deckCover').src = t.cover;
+    document.getElementById('deckCover').alt = t.title + ' 앨범 커버';
+    document.getElementById('deckTitle').textContent = t.title;
+    document.getElementById('deckAlbum').textContent = t.album;
+    document.getElementById('deckIndex').textContent = pad(current + 1);
+    document.getElementById('deckLink').href = t.appleMusicUrl;
+    vinylLabel.style.backgroundImage = 'url("' + t.cover + '")';
+    document.getElementById('previewFill').style.width = '0%';
+    document.getElementById('previewTime').textContent = '0:00';
+  }
+
+  function openDeck(){
+    view = 'deck';
+    stopPlayback(true);
+    updateDeck();
+    room.dataset.view = 'deck';
+    deckview.setAttribute('aria-hidden', 'false');
+    deckEl.classList.remove('is-playing');
+    deckplay.classList.remove('is-playing');
+    deckplay.setAttribute('aria-label', '미리듣기 재생');
+    setStatus('33⅓ RPM · READY');
+    measureDeck();
+    arm.current = arm.rest;
+    tonearm.classList.remove('is-dragging');
+    applyArm(arm.rest, false);
+    document.getElementById('back').focus({ preventScroll: true });
+  }
+
+  function closeDeck(){
+    stopPlayback(true);
+    view = 'shelf';
+    room.dataset.view = 'shelf';
+    deckview.setAttribute('aria-hidden', 'true');
+    updateShelf();
+    records[current].focus({ preventScroll: true });
+  }
+
+  document.getElementById('back').addEventListener('click', closeDeck);
+
+  function stepTrack(delta){
+    var n = clamp(current + delta, 0, N - 1);
+    if (n === current) return;
+    stopPlayback(true);
+    current = n;
+    updateDeck();
+    updateShelf();
+    arm.current = arm.rest;
+    applyArm(arm.rest, false);
+    deckEl.classList.remove('is-playing');
+    deckplay.classList.remove('is-playing');
+    setStatus('33⅓ RPM · READY');
+  }
+
+  /* ---------- turntable geometry ---------- */
+  function measureDeck(){
+    var platter = deckEl.querySelector('.platter');
+    var pr = platter.getBoundingClientRect();
+    var tr = tonearm.getBoundingClientRect();
+    var C = { x: pr.left + pr.width / 2, y: pr.top + pr.height / 2 };
+    var R = pr.width / 2;
+    var P = { x: tr.left, y: tr.top };
+    var dx = C.x - P.x, dy = C.y - P.y;
+    var dist = Math.hypot(dx, dy) || 1;
+    var T = { x: C.x - (dx / dist) * R * 0.60, y: C.y - (dy / dist) * R * 0.60 };
+    var playAngle = Math.atan2(T.y - P.y, T.x - P.x) * 180 / Math.PI;
+    var len = Math.hypot(T.x - P.x, T.y - P.y);
+    var dr = deckEl.getBoundingClientRect();
+    var RP = { x: dr.left + dr.width * 0.885, y: dr.top + dr.height * 0.80 };
+    var restAngle = Math.atan2(RP.y - P.y, RP.x - P.x) * 180 / Math.PI;
+    arm.geo = { P: P, C: C, R: R, T: T, playAngle: playAngle };
+    arm.play = playAngle - 90;
+    arm.rest = Math.min(restAngle - 90, -4);
+    tonearm.style.setProperty('--arm-len', Math.max(70, len - 22).toFixed(1) + 'px');
+  }
+
+  function applyArm(rot, animate){
+    arm.current = rot;
+    if (animate === false) tonearm.classList.add('is-dragging');
+    tonearm.style.setProperty('--arm-rot', rot.toFixed(2) + 'deg');
+    if (animate === false){
+      void tonearm.offsetWidth;
+      tonearm.classList.remove('is-dragging');
+    }
+  }
+
+  function pointerAngle(e){
+    var g = arm.geo;
+    if (!g) return arm.current;
+    return Math.atan2(e.clientY - g.P.y, e.clientX - g.P.x) * 180 / Math.PI - 90;
+  }
+
+  armhit.addEventListener('pointerdown', function(e){
+    if (view !== 'deck') return;
+    e.preventDefault();
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, rot: arm.current };
+    tonearm.classList.add('is-dragging');
+    try { armhit.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  armhit.addEventListener('pointermove', function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    e.preventDefault();
+    if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) drag.moved = true;
+    var r = clamp(pointerAngle(e), arm.rest - 10, arm.play + 8);
+    applyArm(r);
+  });
+
+  function armRelease(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    tonearm.classList.remove('is-dragging');
+    if (!d.moved){
+      togglePlay();
+      return;
+    }
+    var mid = (arm.play + arm.rest) / 2;
+    if (arm.current >= mid){
+      applyArm(arm.play);
+      startPlayback();
+    } else {
+      stopPlayback();
+    }
+  }
+  armhit.addEventListener('pointerup', armRelease);
+  armhit.addEventListener('pointercancel', armRelease);
+
+  tonearm.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      togglePlay();
+    }
+  });
+
+  deckplay.addEventListener('click', function(){ togglePlay(); });
+
+  function togglePlay(){
+    if (view !== 'deck') return;
+    if (!audio.paused && audio.src){
+      stopPlayback();
+    } else {
+      applyArm(arm.play);
+      startPlayback();
+    }
+  }
+
+  /* ---------- audio ---------- */
+  var audioReady = false;
+
+  function startPlayback(){
+    var t = TRACKS[current];
+    if (!t || !t.previewUrl){ setStatus('미리듣기 없음', 'error'); return; }
+    if (audio.getAttribute('src') !== t.previewUrl){
+      audio.src = t.previewUrl;
+      audio.setAttribute('src', t.previewUrl);
+    }
+    try { audio.currentTime = 0; } catch (err) {}
+    setStatus('33⅓ RPM · STARTING');
+    var p = audio.play();
+    if (p && typeof p.catch === 'function'){
+      p.catch(function(){
+        setStatus('재생 버튼을 눌러주세요', 'error');
+        applyArm(arm.rest);
+      });
+    }
+  }
+
+  function stopPlayback(silent){
+    try { audio.pause(); } catch (err) {}
+    vinyl.classList.remove('is-spinning');
+    deckEl.classList.remove('is-playing');
+    deckplay.classList.remove('is-playing');
+    deckplay.setAttribute('aria-label', '미리듣기 재생');
+    if (!silent){ applyArm(arm.rest); setStatus('33⅓ RPM · READY'); }
+  }
+
+  audio.addEventListener('playing', function(){
+    vinyl.classList.add('is-spinning');
+    deckEl.classList.add('is-playing');
+    deckplay.classList.add('is-playing');
+    deckplay.setAttribute('aria-label', '미리듣기 정지');
+    setStatus('33⅓ RPM · PLAYING', 'playing');
+    applyArm(arm.play);
+  });
+  audio.addEventListener('pause', function(){
+    vinyl.classList.remove('is-spinning');
+    deckEl.classList.remove('is-playing');
+    deckplay.classList.remove('is-playing');
+    deckplay.setAttribute('aria-label', '미리듣기 재생');
+    if (statusEl.classList.contains('is-playing')) setStatus('33⅓ RPM · PAUSED');
+  });
+  audio.addEventListener('ended', function(){
+    stopPlayback();
+  });
+  audio.addEventListener('error', function(){
+    if (!audio.getAttribute('src')) return;
+    stopPlayback();
+    setStatus('미리듣기를 불러올 수 없습니다', 'error');
+  });
+  audio.addEventListener('timeupdate', function(){
+    var d = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 30;
+    var pct = clamp(audio.currentTime / d, 0, 1) * 100;
+    previewFill.style.width = pct.toFixed(1) + '%';
+    var s = Math.floor(audio.currentTime);
+    previewTime.textContent = Math.floor(s / 60) + ':' + pad(s % 60);
+  });
+
+  /* ---------- init ---------- */
+  var resizeTimer = null;
+  function onResize(){
+    layout();
+    if (view === 'deck'){ measureDeck(); applyArm(arm.current, false); }
+  }
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(onResize, 120);
+  });
+  window.addEventListener('orientationchange', function(){ setTimeout(onResize, 260); });
+
+  updateShelf();
+  measureDeck();
+
+  // expose a small state hook for verification / debugging
+  window.__recordRoom = {
+    tracks: TRACKS,
+    get state(){ return { current: current, view: view, playing: !audio.paused, arm: arm.current, rest: arm.rest, play: arm.play, src: audio.currentSrc || audio.getAttribute('src') }; },
+    go: go, set: function(i){ current = clamp(i, 0, N - 1); updateShelf(); }, open: openDeck, close: closeDeck
+  };
+})();
+</script>
+</body>
+</html>
