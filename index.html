@@ -1387,6 +1387,7 @@
     setStatus('미리듣기를 불러올 수 없습니다', 'error');
   });
   audio.addEventListener('timeupdate', function(){
+    if (audio.getAttribute('src') !== TRACKS[current].previewUrl) return;
     var live = isFinite(audio.duration) && audio.duration > 0;
     var d = live ? audio.duration : 30;
     var pct = clamp(audio.currentTime / d, 0, 1) * 100;
