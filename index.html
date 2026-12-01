@@ -325,6 +325,22 @@
   .meta .amlink:hover{color:#4c5158;border-color:rgba(36,38,43,.2)}
   .meta .amlink svg{width:11px;height:11px;opacity:.8}
 
+  .meta .links{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:8px}
+  .meta .links .amlink{margin-top:0}
+  .meta .amlink::before{content:"";width:5px;height:5px;border-radius:50%;background:#c8ccd2;flex:none}
+  .meta .amlink.melon{color:#5b6158}
+  .meta .amlink.melon::before{background:#00cd3c;box-shadow:0 0 0 3px rgba(0,205,60,.12)}
+  .meta .amlink.melon:hover{color:#1c7a3a;border-color:rgba(0,205,60,.4)}
+
+  .player{margin:16px auto 0;width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px}
+  .player-frame{
+    position:relative;width:100%;aspect-ratio:16 / 9;min-height:112px;
+    border-radius:14px;overflow:hidden;background:#0b0d10;
+    box-shadow:0 22px 34px -30px rgba(36,38,43,.85), 0 0 0 1px rgba(36,38,43,.08);
+  }
+  .player-frame iframe,.player-frame #ytplayer{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .player-note{margin:0;font-size:8.5px;letter-spacing:.16em;color:#a2a7ae;text-align:center;text-transform:uppercase}
+
   .deckside{min-width:0;display:flex;flex-direction:column}
 
   .deck{
@@ -703,6 +719,8 @@
     .deck{height:calc(100svh - 104px);width:auto;max-width:100%;aspect-ratio:1.62;margin:0 auto}
     .deckside{align-items:center;justify-content:center}
     .hint,.preview{display:none}
+    .player{max-width:214px;margin-top:10px}
+    .player-note{display:none}
     .deckmark{display:none}
     .deckplay{width:32px;height:32px}
     .status{font-size:7px}
@@ -770,10 +788,16 @@
           <h1 id="deckTitle">—</h1>
           <p class="who">보이넥스트도어</p>
           <p class="album" id="deckAlbum">—</p>
-          <a class="amlink" id="deckLink" href="#" target="_blank" rel="noopener noreferrer">
-            Apple Music에서 듣기
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
-          </a>
+          <div class="links">
+            <a class="amlink" id="deckLink" href="#" target="_blank" rel="noopener noreferrer">
+              Apple Music에서 듣기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+            </a>
+            <a class="amlink melon" id="deckMelon" href="#" target="_blank" rel="noopener noreferrer">
+              멜론에서 듣기
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -812,9 +836,14 @@
           </button>
         </div>
 
-        <p class="hint" id="hint">톤암을 잡아 LP 위로 옮기면 레코드가 회전합니다</p>
+        <div class="player" id="playerCard">
+          <div class="player-frame"><div id="ytplayer"></div></div>
+          <p class="player-note">Full track · YouTube</p>
+        </div>
+
+        <p class="hint" id="hint">톤암을 잡아 LP 위로 옮기면 전곡이 재생됩니다</p>
         <div class="preview" aria-hidden="true">
-          <span>PREVIEW</span>
+          <span>NOW PLAYING</span>
           <span class="pline"><i id="previewFill"></i></span>
           <span id="previewTime">0:00</span>
         </div>
@@ -829,72 +858,72 @@
 (function(){
   "use strict";
   var TRACKS = [
-    {"title":"But I Like You","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a2/4d/37/a24d3783-f68c-e6d6-29cf-eeac6e52624b/mzaf_13400901666892622109.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-i-like-you/1688299356?i=1688299357&uo=4","releaseDate":"2023-05-30","duration":137,"kind":"single","trackId":1688299357,"collectionId":"1688299356"},
-    {"title":"One and Only","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/d5/84/59d5845e-205d-e498-b739-01547017586f/mzaf_809721726696705578.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/one-and-only/1688299356?i=1688299360&uo=4","releaseDate":"2023-05-30","duration":168,"kind":"single","trackId":1688299360,"collectionId":"1688299356"},
-    {"title":"Serenade","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/40/34/e5403447-2f64-088c-0cd1-883b31b71c3a/mzaf_9547028803699410388.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/serenade/1688299356?i=1688299362&uo=4","releaseDate":"2023-05-30","duration":184,"kind":"single","trackId":1688299362,"collectionId":"1688299356"},
-    {"title":"Crying","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b5/8b/ca/b58bcaca-b82b-0c22-95d3-3bc88aebabf8/mzaf_5817851339884456465.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/crying/1703655103?i=1703655331&uo=4","releaseDate":"2023-09-04","duration":183,"kind":"ep","trackId":1703655331,"collectionId":"1703655103"},
-    {"title":"But Sometimes","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cd/53/82/cd538214-aabf-3b0e-a6a1-4da85bcb7ac8/mzaf_1861432265805225647.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-sometimes/1703655103?i=1703655446&uo=4","releaseDate":"2023-09-04","duration":175,"kind":"ep","trackId":1703655446,"collectionId":"1703655103"},
-    {"title":"ABCDLOVE","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b4/42/e1/b442e12d-3dd6-6fdb-1f58-1cd2f08b485a/mzaf_6364860628828563154.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/abcdlove/1703655103?i=1703655455&uo=4","releaseDate":"2023-09-04","duration":158,"kind":"ep","trackId":1703655455,"collectionId":"1703655103"},
-    {"title":"Fadeaway","artist":"보이넥스트도어","album":"Fadeaway · GARBAGE TIME OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/69/9c/ca/699cca63-c3ac-7d2b-4d87-8c7b88e65356/191953313634.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3b/0c/82/3b0c82ec-995c-df64-b70c-2206205cd759/mzaf_329694295918501090.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/fadeaway/1714939004?i=1714939005&uo=4","releaseDate":"2023-11-07","duration":173,"kind":"ost","trackId":1714939005,"collectionId":"1714939004"},
-    {"title":"OUR","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/2d/d5/d42dd587-3a24-1128-9a85-9359a915ab06/mzaf_12476894569897734733.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/our/1738692227?i=1738692229&uo=4","releaseDate":"2024-04-15","duration":156,"kind":"ep","trackId":1738692229,"collectionId":"1738692227"},
-    {"title":"Amnesia","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/ca/99/2eca99b5-51f2-5b44-0a05-8800761b00cb/mzaf_6603730416135306234.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/amnesia/1738692227?i=1738692230&uo=4","releaseDate":"2024-04-15","duration":170,"kind":"ep","trackId":1738692230,"collectionId":"1738692227"},
-    {"title":"So let's go see the stars","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/52/f7/d5/52f7d51c-c49a-d1de-324c-d9eda999da6d/mzaf_1420307224624168642.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/so-lets-go-see-the-stars/1738692227?i=1738692244&uo=4","releaseDate":"2024-04-15","duration":203,"kind":"ep","trackId":1738692244,"collectionId":"1738692227"},
-    {"title":"Earth, Wind & Fire","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/9b/ac/709bac30-5bad-1794-5869-3e7720f8202d/mzaf_5658452199662629014.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire/1738692227?i=1738692253&uo=4","releaseDate":"2024-04-15","duration":179,"kind":"ep","trackId":1738692253,"collectionId":"1738692227"},
-    {"title":"l i f e i s c o o l","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/34/05/0e34056f-0bd5-b574-a1a0-140b28d28afd/mzaf_8787401755447088489.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/l-i-f-e-i-s-c-o-o-l/1738692227?i=1738692486&uo=4","releaseDate":"2024-04-15","duration":199,"kind":"ep","trackId":1738692486,"collectionId":"1738692227"},
-    {"title":"Dear. My Darling","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/50/89/80/50898022-f6af-3698-7711-84456b54e655/mzaf_9206636253231196439.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dear-my-darling/1738692227?i=1738692487&uo=4","releaseDate":"2024-04-15","duration":100,"kind":"ep","trackId":1738692487,"collectionId":"1738692227"},
-    {"title":"Earth, Wind & Fire (English Ver.)","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/3d/1e/103d1efd-0dc9-d6ee-1a7c-da00eccf0bc3/mzaf_11854657753501625766.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire-english-ver/1738692227?i=1738692490&uo=4","releaseDate":"2024-04-15","duration":179,"kind":"ep","trackId":1738692490,"collectionId":"1738692227"},
-    {"title":"Lucky Charm","artist":"보이넥스트도어","album":"Miss Night and Day OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1d/94/2a/1d942aa9-976f-e06c-114b-523d0789be76/5021732422170.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/44/da/b6/44dab628-cef9-15ae-6af9-c30289a1d8e5/mzaf_11801356747657031511.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/lucky-charm/1754078720?i=1754078721&uo=4","releaseDate":"2024-06-29","duration":190,"kind":"ost","trackId":1754078721,"collectionId":"1754078720"},
-    {"title":"One and Only (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/f3/dc/90f3dc57-267b-3a54-f509-c3d2914cac83/mzaf_12578499441948218966.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/one-and-only-japanese-version/1754515377?i=1754515378&uo=4","releaseDate":"2024-07-10","duration":169,"kind":"jp","trackId":1754515378,"collectionId":"1754515377"},
-    {"title":"Earth, Wind & Fire (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/94/e0/0694e013-eff4-fa3b-1a0e-d327656c2aef/mzaf_2613309529482977253.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire-japanese-version/1754515377?i=1754515381&uo=4","releaseDate":"2024-07-10","duration":179,"kind":"jp","trackId":1754515381,"collectionId":"1754515377"},
-    {"title":"But Sometimes (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/e5/a1/1fe5a155-ba8c-9633-2a61-6081dd28724c/mzaf_4637011722837685138.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-sometimes-japanese-version/1754515377?i=1754515391&uo=4","releaseDate":"2024-07-10","duration":175,"kind":"jp","trackId":1754515391,"collectionId":"1754515377"},
-    {"title":"GOOD DAY","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/86/75/0e867587-9c5e-22aa-f870-6c58e4960181/mzaf_15635786942352713387.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/good-day/1754515377?i=1754515392&uo=4","releaseDate":"2024-07-10","duration":172,"kind":"jp","trackId":1754515392,"collectionId":"1754515377"},
-    {"title":"Dangerous","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/36/40/e23640b4-710e-2f51-c050-e61e6d90cfeb/mzaf_2683159328799596359.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dangerous/1765199811?i=1765199816&uo=4","releaseDate":"2024-09-09","duration":144,"kind":"ep","trackId":1765199816,"collectionId":"1765199811"},
-    {"title":"Gonna Be A Rock","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/57/72/1d/57721d08-16b9-2d0a-c098-391dba671999/mzaf_240891535500235614.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/gonna-be-a-rock/1765199811?i=1765199825&uo=4","releaseDate":"2024-09-09","duration":197,"kind":"ep","trackId":1765199825,"collectionId":"1765199811"},
-    {"title":"SKIT","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/93/a3/80/93a3807b-89ce-3973-9f27-901ec74e85b2/mzaf_9143805200668937995.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/skit/1765199811?i=1765199831&uo=4","releaseDate":"2024-09-09","duration":67,"kind":"ep","trackId":1765199831,"collectionId":"1765199811"},
-    {"title":"Nice Guy","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/04/c4/ab04c4c6-94de-c4a6-20f8-acda2135af96/mzaf_13993952372532911340.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy/1765199811?i=1765199947&uo=4","releaseDate":"2024-09-09","duration":165,"kind":"ep","trackId":1765199947,"collectionId":"1765199811"},
-    {"title":"20","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/de/67/af/de67afa5-4cc5-fb5b-1569-606551aa47b4/mzaf_10051970284616873462.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/20/1765199811?i=1765199955&uo=4","releaseDate":"2024-09-09","duration":168,"kind":"ep","trackId":1765199955,"collectionId":"1765199811"},
-    {"title":"Call Me","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c2/9b/06/c29b06ca-60ab-a598-b47b-8a976a96f564/mzaf_2244514751128216506.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/call-me/1765199811?i=1765199958&uo=4","releaseDate":"2024-09-09","duration":178,"kind":"ep","trackId":1765199958,"collectionId":"1765199811"},
-    {"title":"Nice Guy (English Ver.)","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f9/e1/71/f9e17190-f41e-60f6-fe13-e5a765012a09/mzaf_15194181343643352804.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy-english-ver/1765199811?i=1765200178&uo=4","releaseDate":"2024-09-09","duration":165,"kind":"ep","trackId":1765200178,"collectionId":"1765199811"},
-    {"title":"It's Beginning To Look A Lot Like Christmas","artist":"보이넥스트도어","album":"Digital Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/45/32/7345320e-7982-2b58-134c-69bb332efcdc/198704205507_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fd/b4/da/fdb4da83-7ad7-c67d-4495-c254053690b1/mzaf_11961524765578392634.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/its-beginning-to-look-a-lot-like-christmas/1775992380?i=1775992383&uo=4","releaseDate":"2024-10-31","duration":134,"kind":"single","trackId":1775992383,"collectionId":"1775992380"},
-    {"title":"IF I SAY, I LOVE YOU (Japanese Ver.)","artist":"보이넥스트도어","album":"IF I SAY, I LOVE YOU · JP Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/0f/9d/450f9d37-87db-aae6-f2dd-3c3bbc8f56b4/24UM1IM43371.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/74/c6/20/74c62010-f0bf-1d1a-3ee2-5abb8edbbe2a/mzaf_5034070103640769597.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/if-i-say-i-love-you-japanese-ver/1791454629?i=1791454630&uo=4","releaseDate":"2025-01-31","duration":162,"kind":"jp","trackId":1791454630,"collectionId":"1791454629"},
-    {"title":"Never Loved This Way Before","artist":"보이넥스트도어","album":"Never Loved This Way Before · OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/15/67/a1/1567a1bf-63ff-68c6-86fd-441c11e621a7/191953428086.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/0b/25/4b0b257b-6508-7e35-acf2-af2b2b0378b5/mzaf_15664571300517311193.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/never-loved-this-way-before/1801666531?i=1801666532&uo=4","releaseDate":"2025-03-14","duration":265,"kind":"ost","trackId":1801666532,"collectionId":"1801666531"},
-    {"title":"123-78","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/36/cc/ab/36ccab3c-b8cf-8908-0290-04ab95711939/mzaf_12748739853634545583.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/123-78/1811077675?i=1811077676&uo=4","releaseDate":"2025-05-13","duration":160,"kind":"ep","trackId":1811077676,"collectionId":"1811077675"},
-    {"title":"I Feel Good","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/47/5a/d1475aae-25d8-f625-cb89-da1aadbf42d8/mzaf_14225543863483601609.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good/1811077675?i=1811077679&uo=4","releaseDate":"2025-05-13","duration":155,"kind":"ep","trackId":1811077679,"collectionId":"1811077675"},
-    {"title":"Step By Step","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/c8/e5/dec8e552-b0b8-9906-6634-7d8e4a576a9e/mzaf_7628306110832422796.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/step-by-step/1811077675?i=1811077680&uo=4","releaseDate":"2025-05-13","duration":149,"kind":"ep","trackId":1811077680,"collectionId":"1811077675"},
-    {"title":"Is That True?","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/13/15/26/1315263c-ea1b-8c9a-e8f3-df468b640f02/mzaf_9120670733406001351.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/is-that-true/1811077675?i=1811077686&uo=4","releaseDate":"2025-05-13","duration":129,"kind":"ep","trackId":1811077686,"collectionId":"1811077675"},
-    {"title":"Next Mistake","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/40/49/ec4049c8-ddc8-a83e-f8be-f0aeebec3fbe/mzaf_16578523807821915462.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/next-mistake/1811077675?i=1811077688&uo=4","releaseDate":"2025-05-13","duration":139,"kind":"ep","trackId":1811077688,"collectionId":"1811077675"},
-    {"title":"IF I SAY, I LOVE YOU","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/6b/ae/ea6bae66-e3d4-0dae-168b-4bd69ee4b46e/mzaf_14652601058174111853.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/if-i-say-i-love-you/1811077675?i=1811077690&uo=4","releaseDate":"2025-05-13","duration":162,"kind":"ep","trackId":1811077690,"collectionId":"1811077675"},
-    {"title":"I Feel Good (English Ver.)","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2c/d1/a5/2cd1a538-93c7-14b6-9ed1-a9670227274a/mzaf_18162983117441664276.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good-english-ver/1811077675?i=1811077693&uo=4","releaseDate":"2025-05-13","duration":155,"kind":"ep","trackId":1811077693,"collectionId":"1811077675"},
-    {"title":"Count To Love","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/1e/b6/4e1eb6ab-cd6c-e495-4f22-9a0276d6b04c/mzaf_12230512467288025037.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/count-to-love/1830959888?i=1830959889&uo=4","releaseDate":"2025-08-18","duration":158,"kind":"jp","trackId":1830959889,"collectionId":"1830959888"},
-    {"title":"I Feel Good (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/f2/57/1af25797-d09f-f3d6-39aa-988337deca04/mzaf_11968848103891784386.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good-japanese-version/1830959888?i=1830959890&uo=4","releaseDate":"2025-08-18","duration":155,"kind":"jp","trackId":1830959890,"collectionId":"1830959888"},
-    {"title":"Nice Guy (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e4/d1/15/e4d11562-bfb9-f700-c1ca-db6a8c5df63f/mzaf_8919963734684427829.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy-japanese-version/1830959888?i=1830959891&uo=4","releaseDate":"2025-08-18","duration":165,"kind":"jp","trackId":1830959891,"collectionId":"1830959888"},
-    {"title":"Dangerous (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/81/83/50/81835020-e65e-7436-2f51-826b353d150d/mzaf_7971441312746769325.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dangerous-japanese-version/1830959888?i=1830959893&uo=4","releaseDate":"2025-08-18","duration":144,"kind":"jp","trackId":1830959893,"collectionId":"1830959888"},
-    {"title":"Ruin My Life","artist":"보이넥스트도어","album":"EXchange4 OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f7/e7/62/f7e76212-75a6-bd42-7013-128b5651d693/888272161809_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/5c/c5/385cc53f-73e4-080c-d742-a907e62f49e4/mzaf_18175420617570610915.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/ruin-my-life/1843016487?i=1843016490&uo=4","releaseDate":"2025-10-01","duration":185,"kind":"ost","trackId":1843016490,"collectionId":"1843016487"},
-    {"title":"Live In Paris","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/db/e6/70dbe6dc-2e67-366e-e865-00d9ac3c99e3/mzaf_13836634650591311348.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/live-in-paris/1844393312?i=1844393478&uo=4","releaseDate":"2025-10-20","duration":117,"kind":"ep","trackId":1844393478,"collectionId":"1844393312"},
-    {"title":"Hollywood Action","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/17/f4/1117f45e-4b82-235b-bf2a-331855adc040/mzaf_16536375592881140374.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/hollywood-action/1844393312?i=1844393484&uo=4","releaseDate":"2025-10-20","duration":148,"kind":"ep","trackId":1844393484,"collectionId":"1844393312"},
-    {"title":"JAM!","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ce/d5/ca/ced5caac-0b69-f13c-3dee-c5a29ad5d98b/mzaf_16430473210644348920.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/jam/1844393312?i=1844393493&uo=4","releaseDate":"2025-10-20","duration":148,"kind":"ep","trackId":1844393493,"collectionId":"1844393312"},
-    {"title":"Bathroom","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/82/7a/cf/827acf74-d5a7-b0ac-643a-d0e70cd8ef64/mzaf_505629728997452740.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/bathroom/1844393312?i=1844393628&uo=4","releaseDate":"2025-10-20","duration":140,"kind":"ep","trackId":1844393628,"collectionId":"1844393312"},
-    {"title":"As Time Goes By","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/14/2b/8a142b35-7db2-a57c-7fa4-3ff82f94fdbb/mzaf_7869272431704354864.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/as-time-goes-by/1844393312?i=1844393632&uo=4","releaseDate":"2025-10-20","duration":223,"kind":"ep","trackId":1844393632,"collectionId":"1844393312"},
-    {"title":"SAY CHEESE!","artist":"보이넥스트도어","album":"Digital Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d0/41/09/d041094a-8e9c-ceed-3a54-2265bd0fdfaa/25UM1IM67987.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ee/9e/e1/ee9ee187-8791-a00f-8ff1-bbfb7abc7d12/mzaf_10344573586288562777.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/say-cheese/1849113580?i=1849113581&uo=4","releaseDate":"2025-11-10","duration":172,"kind":"single","trackId":1849113581,"collectionId":"1849113580"},
-    {"title":"No Doubt","artist":"보이넥스트도어","album":"Perfect Crown OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/e9/ed/0ae9ed14-0e70-96e5-9714-5c7e386cdb9e/cover_KM0024496_1.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/b9/0b/2fb90b99-6f46-9c49-f4c0-67b0cde55c83/mzaf_2693126870623343264.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/no-doubt/1893559925?i=1893559926&uo=4","releaseDate":"2026-04-17","duration":224,"kind":"ost","trackId":1893559926,"collectionId":"1893559925"},
-    {"title":"06070","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/3c/36/ae3c36b8-4420-5354-5f6e-26d256fc0b31/mzaf_3325925277328741562.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/06070/1896255247?i=6766256688&uo=4","releaseDate":"2026-06-08","duration":203,"kind":"album","trackId":6766256688,"collectionId":"1896255247"},
-    {"title":"VIRAL","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ee/f0/08/eef00805-3248-a774-4990-367e7d405460/mzaf_3098966573320952594.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral/1896255247?i=6766256692&uo=4","releaseDate":"2026-06-08","duration":199,"kind":"album","trackId":6766256692,"collectionId":"1896255247"},
-    {"title":"ddok ddok ddok","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b2/b8/d1/b2b8d18b-94dd-4560-88d8-f0cafc2e3494/mzaf_14485787983186821104.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/ddok-ddok-ddok/1896255247?i=6766256696&uo=4","releaseDate":"2026-06-08","duration":155,"kind":"album","trackId":6766256696,"collectionId":"1896255247"},
-    {"title":"ADIOS!","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/a1/1e/52a11eab-2752-96c5-818e-cf87dbd6f864/mzaf_13195498361425997614.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/adios/1896255247?i=6766256699&uo=4","releaseDate":"2026-06-08","duration":167,"kind":"album","trackId":6766256699,"collectionId":"1896255247"},
-    {"title":"Upside Down","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/35/6d/50/356d5069-41dc-825e-a17e-06919c541b1f/mzaf_2678262591379562310.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/upside-down/1896255247?i=6766256705&uo=4","releaseDate":"2026-06-08","duration":158,"kind":"album","trackId":6766256705,"collectionId":"1896255247"},
-    {"title":"DIVE","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8e/8d/4b/8e8d4be0-5e91-6f9b-2230-c79cda4d36e2/mzaf_14767138969113163414.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dive/1896255247?i=6766256708&uo=4","releaseDate":"2026-06-08","duration":187,"kind":"album","trackId":6766256708,"collectionId":"1896255247"},
-    {"title":"Forever You","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/50/76/d8/5076d86f-bbc3-535e-ed18-70d24b6f6366/mzaf_16040873542999402555.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/forever-you/1896255247?i=6766256830&uo=4","releaseDate":"2026-06-08","duration":224,"kind":"album","trackId":6766256830,"collectionId":"1896255247"},
-    {"title":"I Wonder","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5d/83/6a/5d836a28-c733-45ea-7266-8c0aff0d5344/mzaf_10927823044809655501.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-wonder/1896255247?i=6766256831&uo=4","releaseDate":"2026-06-08","duration":198,"kind":"album","trackId":6766256831,"collectionId":"1896255247"},
-    {"title":"VIRAL (SANTOS BRAVOS Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a0/52/87/a0528714-75de-b361-6177-05c5b371306a/823375220268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/fe/7b/5efe7b14-4ddd-f687-bcc2-2d11ad13e4d6/mzaf_4705817244901173058.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-santos-bravos-remix/6778451308?i=6778451313&uo=4","releaseDate":"2026-06-22","duration":199,"kind":"remix","trackId":6778451313,"collectionId":"6778451308"},
-    {"title":"VIRAL (袁一琦YUAN YIQI Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ac/a3/0a/aca30a59-4aaa-dff8-c444-6eea1d69f35c/823375238812_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/11/a2/0011a2e4-f668-a66c-ed0e-d0c65930f8e8/mzaf_5492800097984524631.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-%E8%A2%81%E4%B8%80%E7%90%A6yuan-yiqi-remix/6782887676?i=6782887859&uo=4","releaseDate":"2026-06-29","duration":197,"kind":"remix","trackId":6782887859,"collectionId":"6782887676"},
-    {"title":"VIRAL (AiNA THE END Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/ee/11/a8ee114e-a259-2f26-8d50-e08b56d32a0e/823375238843_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/64/87/d4/6487d4b9-b229-f4df-9589-ce557378429e/mzaf_5247396765708617751.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-aina-the-end-remix/6785850857?i=6785850861&uo=4","releaseDate":"2026-07-05","duration":191,"kind":"remix","trackId":6785850861,"collectionId":"6785850857"},
-    {"title":"VIRAL (Alan Walker Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e1/81/79/e1817940-a3e6-9de0-a799-c36f6f77f28a/823375317845_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/b5/71/8db5712e-a676-72f2-5bb6-556969fd5b0c/mzaf_12800339719194416490.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-alan-walker-remix/6792787223?i=6792787224&uo=4","releaseDate":"2026-07-24","duration":194,"kind":"remix","trackId":6792787224,"collectionId":"6792787223"},
-    {"title":"ANIMAL","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b9/fa/98/b9fa98b5-7492-fafc-934e-91dd9acbc501/mzaf_9943764628643822604.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/animal/6806965442?i=6806965445&uo=4","releaseDate":"2026-09-28","duration":147,"kind":"album","trackId":6806965445,"collectionId":"6806965442"},
-    {"title":"CLICHE","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/55/15/1d55150c-b9a3-30dd-f1ce-ca1ea0debe71/mzaf_1409317777449214978.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/cliche/6806965442?i=6806965447&uo=4","releaseDate":"2026-09-28","duration":166,"kind":"album","trackId":6806965447,"collectionId":"6806965442"},
-    {"title":"Count To Love (Korean Ver.)","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8b/9a/51/8b9a510a-0cc6-1d44-efc5-f0a4c3d9fcb3/mzaf_3631690635659552387.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/count-to-love-korean-ver/6806965442?i=6806965827&uo=4","releaseDate":"2026-09-28","duration":159,"kind":"album","trackId":6806965827,"collectionId":"6806965442"},
-    {"title":"400 Years","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a4/8f/74/a48f74d4-7fe6-1b80-12a2-f0cf9627274d/mzaf_13735959021973169409.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/400-years/6806965442?i=6806965830&uo=4","releaseDate":"2026-09-28","duration":148,"kind":"album","trackId":6806965830,"collectionId":"6806965442"},
-    {"title":"Boom Boom Boom","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/6d/8b/896d8bcc-0f35-61dd-f1eb-21161e198394/mzaf_8948191643618902643.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/boom-boom-boom/6806965442?i=6806965835&uo=4","releaseDate":"2026-09-28","duration":176,"kind":"album","trackId":6806965835,"collectionId":"6806965442"},
-    {"title":"Fly Away","artist":"보이넥스트도어","album":"Pokémon | Wonder Voyage OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c2/f3/fc/c2f3fc67-337e-8291-e625-5f5a502da7ee/888272191554.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/21/35/70213596-8227-0c69-80b8-684482eb5a37/mzaf_5950067913858331869.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/fly-away/6826108768?i=6826108769&uo=4","releaseDate":"2026-10-30","duration":205,"kind":"ost","trackId":6826108769,"collectionId":"6826108768"}
+    {"title":"But I Like You","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a2/4d/37/a24d3783-f68c-e6d6-29cf-eeac6e52624b/mzaf_13400901666892622109.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-i-like-you/1688299356?i=1688299357&uo=4","releaseDate":"2023-05-30","duration":137,"kind":"single","trackId":1688299357,"collectionId":"1688299356","youtubeId":"HGqC7eSVaMg","melonId":"36467878"},
+    {"title":"One and Only","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/d5/84/59d5845e-205d-e498-b739-01547017586f/mzaf_809721726696705578.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/one-and-only/1688299356?i=1688299360&uo=4","releaseDate":"2023-05-30","duration":168,"kind":"single","trackId":1688299360,"collectionId":"1688299356","youtubeId":"pWQ0Xapz0n0","melonId":"36477759"},
+    {"title":"Serenade","artist":"보이넥스트도어","album":"WHO!","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/62/ad/c6/62adc699-bc38-f411-155c-349a68795794/196922402067_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/40/34/e5403447-2f64-088c-0cd1-883b31b71c3a/mzaf_9547028803699410388.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/serenade/1688299356?i=1688299362&uo=4","releaseDate":"2023-05-30","duration":184,"kind":"single","trackId":1688299362,"collectionId":"1688299356","youtubeId":"ECgWPp8hvOs","melonId":"36483048"},
+    {"title":"Crying","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b5/8b/ca/b58bcaca-b82b-0c22-95d3-3bc88aebabf8/mzaf_5817851339884456465.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/crying/1703655103?i=1703655331&uo=4","releaseDate":"2023-09-04","duration":183,"kind":"ep","trackId":1703655331,"collectionId":"1703655103","youtubeId":"My4Mq9ZfFOs","melonId":"36759036"},
+    {"title":"But Sometimes","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cd/53/82/cd538214-aabf-3b0e-a6a1-4da85bcb7ac8/mzaf_1861432265805225647.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-sometimes/1703655103?i=1703655446&uo=4","releaseDate":"2023-09-04","duration":175,"kind":"ep","trackId":1703655446,"collectionId":"1703655103","youtubeId":"C02SuJWmLyA","melonId":"36759037"},
+    {"title":"ABCDLOVE","artist":"보이넥스트도어","album":"WHY..","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ef/8b/f6/ef8bf6a6-a293-6fed-fc15-3ca0f27ab1ff/196922595776_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b4/42/e1/b442e12d-3dd6-6fdb-1f58-1cd2f08b485a/mzaf_6364860628828563154.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/abcdlove/1703655103?i=1703655455&uo=4","releaseDate":"2023-09-04","duration":158,"kind":"ep","trackId":1703655455,"collectionId":"1703655103","youtubeId":"Dormx8JdnMg","melonId":"36759038"},
+    {"title":"Fadeaway","artist":"보이넥스트도어","album":"Fadeaway · GARBAGE TIME OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/69/9c/ca/699cca63-c3ac-7d2b-4d87-8c7b88e65356/191953313634.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3b/0c/82/3b0c82ec-995c-df64-b70c-2206205cd759/mzaf_329694295918501090.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/fadeaway/1714939004?i=1714939005&uo=4","releaseDate":"2023-11-07","duration":173,"kind":"ost","trackId":1714939005,"collectionId":"1714939004","youtubeId":"I6StVU3kABM","melonId":"36942379"},
+    {"title":"OUR","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d4/2d/d5/d42dd587-3a24-1128-9a85-9359a915ab06/mzaf_12476894569897734733.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/our/1738692227?i=1738692229&uo=4","releaseDate":"2024-04-15","duration":156,"kind":"ep","trackId":1738692229,"collectionId":"1738692227","youtubeId":"7Rxr5LIWOZU","melonId":"37418354"},
+    {"title":"Amnesia","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/ca/99/2eca99b5-51f2-5b44-0a05-8800761b00cb/mzaf_6603730416135306234.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/amnesia/1738692227?i=1738692230&uo=4","releaseDate":"2024-04-15","duration":170,"kind":"ep","trackId":1738692230,"collectionId":"1738692227","youtubeId":"qJfaLYOEH5Y","melonId":"37418355"},
+    {"title":"So let's go see the stars","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/52/f7/d5/52f7d51c-c49a-d1de-324c-d9eda999da6d/mzaf_1420307224624168642.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/so-lets-go-see-the-stars/1738692227?i=1738692244&uo=4","releaseDate":"2024-04-15","duration":203,"kind":"ep","trackId":1738692244,"collectionId":"1738692227","youtubeId":"3kAbNPj7-aM","melonId":"37418356"},
+    {"title":"Earth, Wind & Fire","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/9b/ac/709bac30-5bad-1794-5869-3e7720f8202d/mzaf_5658452199662629014.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire/1738692227?i=1738692253&uo=4","releaseDate":"2024-04-15","duration":179,"kind":"ep","trackId":1738692253,"collectionId":"1738692227","youtubeId":"UyX9J3q8C40","melonId":"37418357"},
+    {"title":"l i f e i s c o o l","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/34/05/0e34056f-0bd5-b574-a1a0-140b28d28afd/mzaf_8787401755447088489.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/l-i-f-e-i-s-c-o-o-l/1738692227?i=1738692486&uo=4","releaseDate":"2024-04-15","duration":199,"kind":"ep","trackId":1738692486,"collectionId":"1738692227","youtubeId":"NoAwjF0S1Bo","melonId":"37418358"},
+    {"title":"Dear. My Darling","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/50/89/80/50898022-f6af-3698-7711-84456b54e655/mzaf_9206636253231196439.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dear-my-darling/1738692227?i=1738692487&uo=4","releaseDate":"2024-04-15","duration":100,"kind":"ep","trackId":1738692487,"collectionId":"1738692227","youtubeId":"3Gqqmc7AWVE","melonId":"37418359"},
+    {"title":"Earth, Wind & Fire (English Ver.)","artist":"보이넥스트도어","album":"HOW?","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/3e/38/bf/3e38bf61-7171-1cfc-7dc4-8e74751f2b6b/196922852268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/3d/1e/103d1efd-0dc9-d6ee-1a7c-da00eccf0bc3/mzaf_11854657753501625766.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire-english-ver/1738692227?i=1738692490&uo=4","releaseDate":"2024-04-15","duration":179,"kind":"ep","trackId":1738692490,"collectionId":"1738692227","youtubeId":"ga3So7XzbFY","melonId":"37418360"},
+    {"title":"Lucky Charm","artist":"보이넥스트도어","album":"Miss Night and Day OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/1d/94/2a/1d942aa9-976f-e06c-114b-523d0789be76/5021732422170.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/44/da/b6/44dab628-cef9-15ae-6af9-c30289a1d8e5/mzaf_11801356747657031511.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/lucky-charm/1754078720?i=1754078721&uo=4","releaseDate":"2024-06-29","duration":190,"kind":"ost","trackId":1754078721,"collectionId":"1754078720","youtubeId":"S_tlP0SDWeY","melonId":"37691358"},
+    {"title":"One and Only (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/90/f3/dc/90f3dc57-267b-3a54-f509-c3d2914cac83/mzaf_12578499441948218966.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/one-and-only-japanese-version/1754515377?i=1754515378&uo=4","releaseDate":"2024-07-10","duration":169,"kind":"jp","trackId":1754515378,"collectionId":"1754515377","youtubeId":"5tM_QZ0fAQI","melonId":"37751319"},
+    {"title":"Earth, Wind & Fire (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/94/e0/0694e013-eff4-fa3b-1a0e-d327656c2aef/mzaf_2613309529482977253.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/earth-wind-fire-japanese-version/1754515377?i=1754515381&uo=4","releaseDate":"2024-07-10","duration":179,"kind":"jp","trackId":1754515381,"collectionId":"1754515377","youtubeId":"5OQj_zoG0tM","melonId":"37646630"},
+    {"title":"But Sometimes (Japanese Version)","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1f/e5/a1/1fe5a155-ba8c-9633-2a61-6081dd28724c/mzaf_4637011722837685138.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/but-sometimes-japanese-version/1754515377?i=1754515391&uo=4","releaseDate":"2024-07-10","duration":175,"kind":"jp","trackId":1754515391,"collectionId":"1754515377","youtubeId":"-XWa9OidafM","melonId":"37751320"},
+    {"title":"GOOD DAY","artist":"보이넥스트도어","album":"AND,","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/ff/ed/1dffedb5-ac49-3659-ea30-c82a0530da95/24UMGIM60620.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0e/86/75/0e867587-9c5e-22aa-f870-6c58e4960181/mzaf_15635786942352713387.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/good-day/1754515377?i=1754515392&uo=4","releaseDate":"2024-07-10","duration":172,"kind":"jp","trackId":1754515392,"collectionId":"1754515377","youtubeId":"jJJeo3T0Mfg","melonId":"37751321"},
+    {"title":"Dangerous","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e2/36/40/e23640b4-710e-2f51-c050-e61e6d90cfeb/mzaf_2683159328799596359.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dangerous/1765199811?i=1765199816&uo=4","releaseDate":"2024-09-09","duration":144,"kind":"ep","trackId":1765199816,"collectionId":"1765199811","youtubeId":"iAN-oOhjOl8","melonId":"37948123"},
+    {"title":"Gonna Be A Rock","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/57/72/1d/57721d08-16b9-2d0a-c098-391dba671999/mzaf_240891535500235614.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/gonna-be-a-rock/1765199811?i=1765199825&uo=4","releaseDate":"2024-09-09","duration":197,"kind":"ep","trackId":1765199825,"collectionId":"1765199811","youtubeId":"SSiB_3GTCSA","melonId":"37980891"},
+    {"title":"SKIT","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/93/a3/80/93a3807b-89ce-3973-9f27-901ec74e85b2/mzaf_9143805200668937995.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/skit/1765199811?i=1765199831&uo=4","releaseDate":"2024-09-09","duration":67,"kind":"ep","trackId":1765199831,"collectionId":"1765199811","youtubeId":"683TrG9cma0","melonId":"37980892"},
+    {"title":"Nice Guy","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/04/c4/ab04c4c6-94de-c4a6-20f8-acda2135af96/mzaf_13993952372532911340.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy/1765199811?i=1765199947&uo=4","releaseDate":"2024-09-09","duration":165,"kind":"ep","trackId":1765199947,"collectionId":"1765199811","youtubeId":"i_SlZ5vKuQk","melonId":"37980893"},
+    {"title":"20","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/de/67/af/de67afa5-4cc5-fb5b-1569-606551aa47b4/mzaf_10051970284616873462.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/20/1765199811?i=1765199955&uo=4","releaseDate":"2024-09-09","duration":168,"kind":"ep","trackId":1765199955,"collectionId":"1765199811","youtubeId":"VaYTIFl_0vA","melonId":"37980894"},
+    {"title":"Call Me","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c2/9b/06/c29b06ca-60ab-a598-b47b-8a976a96f564/mzaf_2244514751128216506.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/call-me/1765199811?i=1765199958&uo=4","releaseDate":"2024-09-09","duration":178,"kind":"ep","trackId":1765199958,"collectionId":"1765199811","youtubeId":"LQsmTuYfCAw","melonId":"37980895"},
+    {"title":"Nice Guy (English Ver.)","artist":"보이넥스트도어","album":"19.99","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/25/fe/7a/25fe7a3c-09c5-fedd-418e-42c8d03b115e/198704113956_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f9/e1/71/f9e17190-f41e-60f6-fe13-e5a765012a09/mzaf_15194181343643352804.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy-english-ver/1765199811?i=1765200178&uo=4","releaseDate":"2024-09-09","duration":165,"kind":"ep","trackId":1765200178,"collectionId":"1765199811","youtubeId":"IJdW-LWskxw","melonId":"37980896"},
+    {"title":"It's Beginning To Look A Lot Like Christmas","artist":"보이넥스트도어","album":"Digital Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/45/32/7345320e-7982-2b58-134c-69bb332efcdc/198704205507_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fd/b4/da/fdb4da83-7ad7-c67d-4495-c254053690b1/mzaf_11961524765578392634.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/its-beginning-to-look-a-lot-like-christmas/1775992380?i=1775992383&uo=4","releaseDate":"2024-10-31","duration":134,"kind":"single","trackId":1775992383,"collectionId":"1775992380","youtubeId":"pKz1QI5i5FY","melonId":"38517304"},
+    {"title":"IF I SAY, I LOVE YOU (Japanese Ver.)","artist":"보이넥스트도어","album":"IF I SAY, I LOVE YOU · JP Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/0f/9d/450f9d37-87db-aae6-f2dd-3c3bbc8f56b4/24UM1IM43371.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/74/c6/20/74c62010-f0bf-1d1a-3ee2-5abb8edbbe2a/mzaf_5034070103640769597.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/if-i-say-i-love-you-japanese-ver/1791454629?i=1791454630&uo=4","releaseDate":"2025-01-31","duration":162,"kind":"jp","trackId":1791454630,"collectionId":"1791454629","youtubeId":"Z-IrVhChIqQ","melonId":"38501494"},
+    {"title":"Never Loved This Way Before","artist":"보이넥스트도어","album":"Never Loved This Way Before · OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/15/67/a1/1567a1bf-63ff-68c6-86fd-441c11e621a7/191953428086.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/0b/25/4b0b257b-6508-7e35-acf2-af2b2b0378b5/mzaf_15664571300517311193.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/never-loved-this-way-before/1801666531?i=1801666532&uo=4","releaseDate":"2025-03-14","duration":265,"kind":"ost","trackId":1801666532,"collectionId":"1801666531","youtubeId":"NeFNFHF1Fzc","melonId":"38656643"},
+    {"title":"123-78","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/36/cc/ab/36ccab3c-b8cf-8908-0290-04ab95711939/mzaf_12748739853634545583.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/123-78/1811077675?i=1811077676&uo=4","releaseDate":"2025-05-13","duration":160,"kind":"ep","trackId":1811077676,"collectionId":"1811077675","youtubeId":"u7uko6XB2nQ","melonId":"38931224"},
+    {"title":"I Feel Good","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/47/5a/d1475aae-25d8-f625-cb89-da1aadbf42d8/mzaf_14225543863483601609.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good/1811077675?i=1811077679&uo=4","releaseDate":"2025-05-13","duration":155,"kind":"ep","trackId":1811077679,"collectionId":"1811077675","youtubeId":"8te4rihuWpo","melonId":"38931225"},
+    {"title":"Step By Step","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/c8/e5/dec8e552-b0b8-9906-6634-7d8e4a576a9e/mzaf_7628306110832422796.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/step-by-step/1811077675?i=1811077680&uo=4","releaseDate":"2025-05-13","duration":149,"kind":"ep","trackId":1811077680,"collectionId":"1811077675","youtubeId":"uXHUPf95_Kg","melonId":"38931226"},
+    {"title":"Is That True?","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/13/15/26/1315263c-ea1b-8c9a-e8f3-df468b640f02/mzaf_9120670733406001351.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/is-that-true/1811077675?i=1811077686&uo=4","releaseDate":"2025-05-13","duration":129,"kind":"ep","trackId":1811077686,"collectionId":"1811077675","youtubeId":"XlrS93SzhCI","melonId":"38931227"},
+    {"title":"Next Mistake","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ec/40/49/ec4049c8-ddc8-a83e-f8be-f0aeebec3fbe/mzaf_16578523807821915462.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/next-mistake/1811077675?i=1811077688&uo=4","releaseDate":"2025-05-13","duration":139,"kind":"ep","trackId":1811077688,"collectionId":"1811077675","youtubeId":"PiaK5sgQSJM","melonId":"38931228"},
+    {"title":"IF I SAY, I LOVE YOU","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/6b/ae/ea6bae66-e3d4-0dae-168b-4bd69ee4b46e/mzaf_14652601058174111853.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/if-i-say-i-love-you/1811077675?i=1811077690&uo=4","releaseDate":"2025-05-13","duration":162,"kind":"ep","trackId":1811077690,"collectionId":"1811077675","youtubeId":"XVrO_3lnbig","melonId":"38426197"},
+    {"title":"I Feel Good (English Ver.)","artist":"보이넥스트도어","album":"No Genre","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/14/b5/16/14b516e1-8525-1fee-aa3e-9fe20224c775/198704452000_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2c/d1/a5/2cd1a538-93c7-14b6-9ed1-a9670227274a/mzaf_18162983117441664276.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good-english-ver/1811077675?i=1811077693&uo=4","releaseDate":"2025-05-13","duration":155,"kind":"ep","trackId":1811077693,"collectionId":"1811077675","youtubeId":"u9ZcZCKMzkM","melonId":"38931230"},
+    {"title":"Count To Love","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4e/1e/b6/4e1eb6ab-cd6c-e495-4f22-9a0276d6b04c/mzaf_12230512467288025037.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/count-to-love/1830959888?i=1830959889&uo=4","releaseDate":"2025-08-18","duration":158,"kind":"jp","trackId":1830959889,"collectionId":"1830959888","youtubeId":"Dbxfo8YBkYE","melonId":"39639944"},
+    {"title":"I Feel Good (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/f2/57/1af25797-d09f-f3d6-39aa-988337deca04/mzaf_11968848103891784386.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-feel-good-japanese-version/1830959888?i=1830959890&uo=4","releaseDate":"2025-08-18","duration":155,"kind":"jp","trackId":1830959890,"collectionId":"1830959888","youtubeId":"mCtK64c9QwM","melonId":"39639945"},
+    {"title":"Nice Guy (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e4/d1/15/e4d11562-bfb9-f700-c1ca-db6a8c5df63f/mzaf_8919963734684427829.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/nice-guy-japanese-version/1830959888?i=1830959891&uo=4","releaseDate":"2025-08-18","duration":165,"kind":"jp","trackId":1830959891,"collectionId":"1830959888","youtubeId":"J76aZC-AgQY","melonId":"39639946"},
+    {"title":"Dangerous (Japanese Version)","artist":"보이넥스트도어","album":"BOYLIFE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a7/ce/a3/a7cea3df-aa33-7476-7abf-8b90bfedc1cf/25UM1IM02123.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/81/83/50/81835020-e65e-7436-2f51-826b353d150d/mzaf_7971441312746769325.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dangerous-japanese-version/1830959888?i=1830959893&uo=4","releaseDate":"2025-08-18","duration":144,"kind":"jp","trackId":1830959893,"collectionId":"1830959888","youtubeId":"aRaTHPi4yw8","melonId":"39639947"},
+    {"title":"Ruin My Life","artist":"보이넥스트도어","album":"EXchange4 OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f7/e7/62/f7e76212-75a6-bd42-7013-128b5651d693/888272161809_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/5c/c5/385cc53f-73e4-080c-d742-a907e62f49e4/mzaf_18175420617570610915.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/ruin-my-life/1843016487?i=1843016490&uo=4","releaseDate":"2025-10-01","duration":185,"kind":"ost","trackId":1843016490,"collectionId":"1843016487","youtubeId":"vdK2_lGFtog","melonId":"600221058"},
+    {"title":"Live In Paris","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/70/db/e6/70dbe6dc-2e67-366e-e865-00d9ac3c99e3/mzaf_13836634650591311348.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/live-in-paris/1844393312?i=1844393478&uo=4","releaseDate":"2025-10-20","duration":117,"kind":"ep","trackId":1844393478,"collectionId":"1844393312","youtubeId":"jIm6kPG7npU","melonId":"600318352"},
+    {"title":"Hollywood Action","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/17/f4/1117f45e-4b82-235b-bf2a-331855adc040/mzaf_16536375592881140374.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/hollywood-action/1844393312?i=1844393484&uo=4","releaseDate":"2025-10-20","duration":148,"kind":"ep","trackId":1844393484,"collectionId":"1844393312","youtubeId":"lS_YQa3Fexk","melonId":"600318353"},
+    {"title":"JAM!","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ce/d5/ca/ced5caac-0b69-f13c-3dee-c5a29ad5d98b/mzaf_16430473210644348920.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/jam/1844393312?i=1844393493&uo=4","releaseDate":"2025-10-20","duration":148,"kind":"ep","trackId":1844393493,"collectionId":"1844393312","youtubeId":"JbeArJ_cBUE","melonId":"600318354"},
+    {"title":"Bathroom","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/82/7a/cf/827acf74-d5a7-b0ac-643a-d0e70cd8ef64/mzaf_505629728997452740.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/bathroom/1844393312?i=1844393628&uo=4","releaseDate":"2025-10-20","duration":140,"kind":"ep","trackId":1844393628,"collectionId":"1844393312","youtubeId":"tcLfsBlVY_U","melonId":"600318355"},
+    {"title":"As Time Goes By","artist":"보이넥스트도어","album":"The Action","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e5/30/2b/e5302b17-e98d-57fe-3736-9fcabea16878/198704742590_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8a/14/2b/8a142b35-7db2-a57c-7fa4-3ff82f94fdbb/mzaf_7869272431704354864.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/as-time-goes-by/1844393312?i=1844393632&uo=4","releaseDate":"2025-10-20","duration":223,"kind":"ep","trackId":1844393632,"collectionId":"1844393312","youtubeId":"ptDnd4lGr-k","melonId":"600318356"},
+    {"title":"SAY CHEESE!","artist":"보이넥스트도어","album":"Digital Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d0/41/09/d041094a-8e9c-ceed-3a54-2265bd0fdfaa/25UM1IM67987.rgb.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ee/9e/e1/ee9ee187-8791-a00f-8ff1-bbfb7abc7d12/mzaf_10344573586288562777.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/say-cheese/1849113580?i=1849113581&uo=4","releaseDate":"2025-11-10","duration":172,"kind":"single","trackId":1849113581,"collectionId":"1849113580","youtubeId":"PUr4DLWzglk","melonId":"600465933"},
+    {"title":"No Doubt","artist":"보이넥스트도어","album":"Perfect Crown OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/e9/ed/0ae9ed14-0e70-96e5-9714-5c7e386cdb9e/cover_KM0024496_1.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/2f/b9/0b/2fb90b99-6f46-9c49-f4c0-67b0cde55c83/mzaf_2693126870623343264.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/no-doubt/1893559925?i=1893559926&uo=4","releaseDate":"2026-04-17","duration":224,"kind":"ost","trackId":1893559926,"collectionId":"1893559925","youtubeId":"RJmuGJKSYK8","melonId":"601792931"},
+    {"title":"06070","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/3c/36/ae3c36b8-4420-5354-5f6e-26d256fc0b31/mzaf_3325925277328741562.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/06070/1896255247?i=6766256688&uo=4","releaseDate":"2026-06-08","duration":203,"kind":"album","trackId":6766256688,"collectionId":"1896255247","youtubeId":"R_fJX4n7ZFg","melonId":"602193302"},
+    {"title":"VIRAL","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ee/f0/08/eef00805-3248-a774-4990-367e7d405460/mzaf_3098966573320952594.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral/1896255247?i=6766256692&uo=4","releaseDate":"2026-06-08","duration":199,"kind":"album","trackId":6766256692,"collectionId":"1896255247","youtubeId":"LKMCTq3ZfFk","melonId":"602193303"},
+    {"title":"ddok ddok ddok","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b2/b8/d1/b2b8d18b-94dd-4560-88d8-f0cafc2e3494/mzaf_14485787983186821104.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/ddok-ddok-ddok/1896255247?i=6766256696&uo=4","releaseDate":"2026-06-08","duration":155,"kind":"album","trackId":6766256696,"collectionId":"1896255247","youtubeId":"kmTZv6dxmDE","melonId":"601965921"},
+    {"title":"ADIOS!","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/52/a1/1e/52a11eab-2752-96c5-818e-cf87dbd6f864/mzaf_13195498361425997614.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/adios/1896255247?i=6766256699&uo=4","releaseDate":"2026-06-08","duration":167,"kind":"album","trackId":6766256699,"collectionId":"1896255247","youtubeId":"dTWxjbJZ238","melonId":"602193304"},
+    {"title":"Upside Down","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/35/6d/50/356d5069-41dc-825e-a17e-06919c541b1f/mzaf_2678262591379562310.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/upside-down/1896255247?i=6766256705&uo=4","releaseDate":"2026-06-08","duration":158,"kind":"album","trackId":6766256705,"collectionId":"1896255247","youtubeId":"86NUEhixJlk","melonId":"602193305"},
+    {"title":"DIVE","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8e/8d/4b/8e8d4be0-5e91-6f9b-2230-c79cda4d36e2/mzaf_14767138969113163414.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/dive/1896255247?i=6766256708&uo=4","releaseDate":"2026-06-08","duration":187,"kind":"album","trackId":6766256708,"collectionId":"1896255247","youtubeId":"DFg5rhfjyRY","melonId":"602193306"},
+    {"title":"Forever You","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/50/76/d8/5076d86f-bbc3-535e-ed18-70d24b6f6366/mzaf_16040873542999402555.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/forever-you/1896255247?i=6766256830&uo=4","releaseDate":"2026-06-08","duration":224,"kind":"album","trackId":6766256830,"collectionId":"1896255247","youtubeId":"33pmbO1Fmiw","melonId":"602193307"},
+    {"title":"I Wonder","artist":"보이넥스트도어","album":"HOME","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/39/c3/2039c30f-2b2e-b3f7-b472-b90b88592521/823375145547_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5d/83/6a/5d836a28-c733-45ea-7266-8c0aff0d5344/mzaf_10927823044809655501.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/i-wonder/1896255247?i=6766256831&uo=4","releaseDate":"2026-06-08","duration":198,"kind":"album","trackId":6766256831,"collectionId":"1896255247","youtubeId":"nY9P476KfL8","melonId":"602193308"},
+    {"title":"VIRAL (SANTOS BRAVOS Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a0/52/87/a0528714-75de-b361-6177-05c5b371306a/823375220268_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/fe/7b/5efe7b14-4ddd-f687-bcc2-2d11ad13e4d6/mzaf_4705817244901173058.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-santos-bravos-remix/6778451308?i=6778451313&uo=4","releaseDate":"2026-06-22","duration":199,"kind":"remix","trackId":6778451313,"collectionId":"6778451308","youtubeId":"dC1r9pI6H20","melonId":"602320424"},
+    {"title":"VIRAL (袁一琦YUAN YIQI Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ac/a3/0a/aca30a59-4aaa-dff8-c444-6eea1d69f35c/823375238812_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/00/11/a2/0011a2e4-f668-a66c-ed0e-d0c65930f8e8/mzaf_5492800097984524631.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-%E8%A2%81%E4%B8%80%E7%90%A6yuan-yiqi-remix/6782887676?i=6782887859&uo=4","releaseDate":"2026-06-29","duration":197,"kind":"remix","trackId":6782887859,"collectionId":"6782887676","youtubeId":"VytpNrMNt0Q","melonId":"602388647"},
+    {"title":"VIRAL (AiNA THE END Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/ee/11/a8ee114e-a259-2f26-8d50-e08b56d32a0e/823375238843_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/64/87/d4/6487d4b9-b229-f4df-9589-ce557378429e/mzaf_5247396765708617751.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-aina-the-end-remix/6785850857?i=6785850861&uo=4","releaseDate":"2026-07-05","duration":191,"kind":"remix","trackId":6785850861,"collectionId":"6785850857","youtubeId":"Y4Bf-Tu-SNE","melonId":"602427025"},
+    {"title":"VIRAL (Alan Walker Remix)","artist":"보이넥스트도어","album":"VIRAL · Remix Single","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e1/81/79/e1817940-a3e6-9de0-a799-c36f6f77f28a/823375317845_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/b5/71/8db5712e-a676-72f2-5bb6-556969fd5b0c/mzaf_12800339719194416490.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/viral-alan-walker-remix/6792787223?i=6792787224&uo=4","releaseDate":"2026-07-24","duration":194,"kind":"remix","trackId":6792787224,"collectionId":"6792787223","youtubeId":"gk7CK8cHCjM","melonId":"602583439"},
+    {"title":"ANIMAL","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b9/fa/98/b9fa98b5-7492-fafc-934e-91dd9acbc501/mzaf_9943764628643822604.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/animal/6806965442?i=6806965445&uo=4","releaseDate":"2026-09-28","duration":147,"kind":"album","trackId":6806965445,"collectionId":"6806965442","youtubeId":"-z5EP5sVtjg","melonId":"603230284"},
+    {"title":"CLICHE","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1d/55/15/1d55150c-b9a3-30dd-f1ce-ca1ea0debe71/mzaf_1409317777449214978.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/cliche/6806965442?i=6806965447&uo=4","releaseDate":"2026-09-28","duration":166,"kind":"album","trackId":6806965447,"collectionId":"6806965442","youtubeId":"sDqaiKIFTDQ","melonId":"603230285"},
+    {"title":"Count To Love (Korean Ver.)","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8b/9a/51/8b9a510a-0cc6-1d44-efc5-f0a4c3d9fcb3/mzaf_3631690635659552387.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/count-to-love-korean-ver/6806965442?i=6806965827&uo=4","releaseDate":"2026-09-28","duration":159,"kind":"album","trackId":6806965827,"collectionId":"6806965442","youtubeId":"QXpQJmNe4Bk","melonId":"603230295"},
+    {"title":"400 Years","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a4/8f/74/a48f74d4-7fe6-1b80-12a2-f0cf9627274d/mzaf_13735959021973169409.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/400-years/6806965442?i=6806965830&uo=4","releaseDate":"2026-09-28","duration":148,"kind":"album","trackId":6806965830,"collectionId":"6806965442","youtubeId":"UBicKhI9Tik","melonId":"603230296"},
+    {"title":"Boom Boom Boom","artist":"보이넥스트도어","album":"HOME: DELUXE","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/e9/7c/18e97c93-27e9-59f0-7ed5-b2834fc435f4/823375401643_Cover.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/6d/8b/896d8bcc-0f35-61dd-f1eb-21161e198394/mzaf_8948191643618902643.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/boom-boom-boom/6806965442?i=6806965835&uo=4","releaseDate":"2026-09-28","duration":176,"kind":"album","trackId":6806965835,"collectionId":"6806965442","youtubeId":"v82HlNPKgmA","melonId":"602797967"},
+    {"title":"Fly Away","artist":"보이넥스트도어","album":"Pokémon | Wonder Voyage OST","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c2/f3/fc/c2f3fc67-337e-8291-e625-5f5a502da7ee/888272191554.jpg/600x600bb.jpg","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/70/21/35/70213596-8227-0c69-80b8-684482eb5a37/mzaf_5950067913858331869.plus.aac.p.m4a","appleMusicUrl":"https://music.apple.com/us/album/fly-away/6826108768?i=6826108769&uo=4","releaseDate":"2026-10-30","duration":205,"kind":"ost","trackId":6826108769,"collectionId":"6826108768","youtubeId":"MKU6rpCAl6Y","melonId":"603744319"}
   ];
 
   var room = document.getElementById('room');
@@ -1120,9 +1149,15 @@
     document.getElementById('deckAlbum').textContent = t.album;
     document.getElementById('deckIndex').textContent = pad(current + 1);
     document.getElementById('deckLink').href = t.appleMusicUrl;
+    var melonLink = document.getElementById('deckMelon');
+    if (melonLink) melonLink.href = MELON_URL + (t.melonId || '');
     vinylLabel.style.backgroundImage = 'url("' + t.cover + '")';
     document.getElementById('previewFill').style.width = '0%';
     document.getElementById('previewTime').textContent = '0:00';
+    ytVideo = null;
+    if (ytReady && ytPlayer && typeof ytPlayer.cueVideoById === 'function' && t.youtubeId){
+      try { ytPlayer.cueVideoById(t.youtubeId); ytVideo = t.youtubeId; } catch (err) {}
+    }
   }
 
   function openDeck(){
@@ -1131,10 +1166,9 @@
     updateDeck();
     room.dataset.view = 'deck';
     deckview.setAttribute('aria-hidden', 'false');
-    deckEl.classList.remove('is-playing');
-    deckplay.classList.remove('is-playing');
-    deckplay.setAttribute('aria-label', '미리듣기 재생');
+    spin(false);
     setStatus('33⅓ RPM · READY');
+    loadYouTubeApi();
     measureDeck();
     arm.current = arm.rest;
     tonearm.classList.remove('is-dragging');
@@ -1162,8 +1196,7 @@
     updateShelf();
     arm.current = arm.rest;
     applyArm(arm.rest, false);
-    deckEl.classList.remove('is-playing');
-    deckplay.classList.remove('is-playing');
+    spin(false);
     setStatus('33⅓ RPM · READY');
   }
 
@@ -1251,7 +1284,7 @@
 
   function togglePlay(){
     if (view !== 'deck') return;
-    if (!audio.paused && audio.src){
+    if (ytActive || (!audio.paused && audio.src)){
       stopPlayback();
     } else {
       applyArm(arm.play);
@@ -1259,18 +1292,139 @@
     }
   }
 
-  /* ---------- audio ---------- */
-  var audioReady = false;
+  /* ---------- full track (YouTube) ---------- */
+  var ytPlayer = null, ytReady = false, ytApiRequested = false, ytVideo = null, ytActive = false, ytPoll = null, ytPending = false;
+  var MELON_URL = 'https://m2.melon.com/song/detail.htm?songId=';
 
-  function startPlayback(){
+  function fmtTime(s){
+    s = Math.max(0, Math.floor(s || 0));
+    return Math.floor(s / 60) + ':' + pad(s % 60);
+  }
+
+  function spin(on){
+    on = !!on;
+    vinyl.classList.toggle('is-spinning', on);
+    deckEl.classList.toggle('is-playing', on);
+    deckplay.classList.toggle('is-playing', on);
+    deckplay.setAttribute('aria-label', on ? '재생 정지' : '전곡 재생');
+  }
+
+  function loadYouTubeApi(){
+    if (ytApiRequested || ytReady) return;
+    ytApiRequested = true;
+    var tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.async = true;
+    document.head.appendChild(tag);
+  }
+
+  window.onYouTubeIframeAPIReady = function(){ createYtPlayer(); };
+
+  function createYtPlayer(){
+    if (ytPlayer || !window.YT || !window.YT.Player) return;
     var t = TRACKS[current];
-    if (!t || !t.previewUrl){ setStatus('미리듣기 없음', 'error'); return; }
+    var opts = {
+      videoId: (t && t.youtubeId) || '',
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, controls: 1, autoplay: 0 },
+      events: { onReady: onYtReady, onStateChange: onYtState, onError: onYtError }
+    };
+    if (location.protocol === 'http:' || location.protocol === 'https:'){
+      opts.playerVars.origin = location.origin;
+    }
+    ytPlayer = new window.YT.Player('ytplayer', opts);
+  }
+
+  function onYtReady(){
+    ytReady = true;
+    var t = TRACKS[current];
+    if (t && t.youtubeId){
+      try { ytPlayer.cueVideoById(t.youtubeId); ytVideo = t.youtubeId; } catch (err) {}
+    }
+    if (ytPending){ ytPending = false; playFullTrack(); }
+  }
+
+  function onYtState(e){
+    var st = e.data;
+    if (st === 1){
+      ytActive = true; ytPending = false;
+      try { audio.pause(); } catch (err) {}
+      spin(true);
+      setStatus('33⅓ RPM · PLAYING', 'playing');
+      startYtPoll();
+    } else if (st === 2){
+      if (ytActive) setStatus('33⅓ RPM · PAUSED');
+      ytActive = false;
+      clearYtPoll();
+      spin(false);
+    } else if (st === 0){
+      ytActive = false;
+      clearYtPoll();
+      stopPlayback();
+      previewFill.style.width = '100%';
+      previewTime.textContent = fmtTime(TRACKS[current].duration);
+    } else if (st === 3){
+      setStatus('33⅓ RPM · STARTING');
+    }
+  }
+
+  function onYtError(){
+    ytActive = false; ytPending = false;
+    clearYtPoll();
+    playPreview('전곡을 열 수 없어 미리듣기로 재생합니다');
+  }
+
+  function clearYtPoll(){
+    if (ytPoll){ clearInterval(ytPoll); ytPoll = null; }
+  }
+
+  function startYtPoll(){
+    clearYtPoll();
+    ytPoll = setInterval(function(){
+      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      var c = ytPlayer.getCurrentTime() || 0;
+      var d = ytPlayer.getDuration() || 0;
+      if (!d) return;
+      previewFill.style.width = (clamp(c / d, 0, 1) * 100).toFixed(1) + '%';
+      previewTime.textContent = fmtTime(c) + ' / ' + fmtTime(d);
+    }, 400);
+  }
+
+  function playFullTrack(){
+    var t = TRACKS[current];
+    if (!t || !t.youtubeId){ playPreview(); return; }
+    if (!ytReady || !ytPlayer || typeof ytPlayer.loadVideoById !== 'function'){
+      ytPending = true;
+      loadYouTubeApi();
+      playPreview('전곡을 준비하는 중 · 미리듣기');
+      return;
+    }
+    ytActive = true;
+    try { audio.pause(); } catch (err) {}
+    try {
+      if (ytVideo !== t.youtubeId){
+        ytVideo = t.youtubeId;
+        ytPlayer.loadVideoById(t.youtubeId);
+      } else {
+        ytPlayer.seekTo(0, true);
+        ytPlayer.playVideo();
+      }
+    } catch (err){
+      ytActive = false;
+      playPreview();
+      return;
+    }
+    setStatus('33⅓ RPM · STARTING');
+  }
+
+  function playPreview(note){
+    var t = TRACKS[current];
+    if (!t || !t.previewUrl){ setStatus('재생할 수 없습니다', 'error'); return; }
     if (audio.getAttribute('src') !== t.previewUrl){
       audio.src = t.previewUrl;
       audio.setAttribute('src', t.previewUrl);
     }
     try { audio.currentTime = 0; } catch (err) {}
-    setStatus('33⅓ RPM · STARTING');
+    if (note) setStatus(note);
     var p = audio.play();
     if (p && typeof p.catch === 'function'){
       p.catch(function(){
@@ -1280,28 +1434,37 @@
     }
   }
 
+  /* ---------- audio ---------- */
+  var audioReady = false;
+
+  function startPlayback(){
+    var t = TRACKS[current];
+    if (!t) return;
+    setStatus('33⅓ RPM · STARTING');
+    playFullTrack();
+  }
+
   function stopPlayback(silent){
+    ytActive = false;
+    ytPending = false;
+    clearYtPoll();
+    if (ytPlayer && typeof ytPlayer.pauseVideo === 'function'){
+      try { ytPlayer.pauseVideo(); } catch (err) {}
+    }
     try { audio.pause(); } catch (err) {}
-    vinyl.classList.remove('is-spinning');
-    deckEl.classList.remove('is-playing');
-    deckplay.classList.remove('is-playing');
-    deckplay.setAttribute('aria-label', '미리듣기 재생');
+    spin(false);
     if (!silent){ applyArm(arm.rest); setStatus('33⅓ RPM · READY'); }
   }
 
   audio.addEventListener('playing', function(){
-    vinyl.classList.add('is-spinning');
-    deckEl.classList.add('is-playing');
-    deckplay.classList.add('is-playing');
-    deckplay.setAttribute('aria-label', '미리듣기 정지');
+    if (ytActive) return;
+    spin(true);
     setStatus('33⅓ RPM · PLAYING', 'playing');
     applyArm(arm.play);
   });
   audio.addEventListener('pause', function(){
-    vinyl.classList.remove('is-spinning');
-    deckEl.classList.remove('is-playing');
-    deckplay.classList.remove('is-playing');
-    deckplay.setAttribute('aria-label', '미리듣기 재생');
+    if (ytActive) return;
+    spin(false);
     if (statusEl.classList.contains('is-playing')) setStatus('33⅓ RPM · PAUSED');
   });
   audio.addEventListener('ended', function(){
@@ -1313,11 +1476,14 @@
     setStatus('미리듣기를 불러올 수 없습니다', 'error');
   });
   audio.addEventListener('timeupdate', function(){
-    var d = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 30;
+    if (ytActive) return;
+    var live = isFinite(audio.duration) && audio.duration > 0;
+    var d = live ? audio.duration : 30;
     var pct = clamp(audio.currentTime / d, 0, 1) * 100;
     previewFill.style.width = pct.toFixed(1) + '%';
-    var s = Math.floor(audio.currentTime);
-    previewTime.textContent = Math.floor(s / 60) + ':' + pad(s % 60);
+    previewTime.textContent = live
+      ? fmtTime(audio.currentTime) + ' / ' + fmtTime(d)
+      : fmtTime(audio.currentTime);
   });
 
   /* ---------- init ---------- */
@@ -1338,7 +1504,7 @@
   // expose a small state hook for verification / debugging
   window.__recordRoom = {
     tracks: TRACKS,
-    get state(){ return { current: current, view: view, playing: !audio.paused, arm: arm.current, rest: arm.rest, play: arm.play, src: audio.currentSrc || audio.getAttribute('src') }; },
+    get state(){ return { current: current, view: view, playing: !audio.paused || ytActive, yt: ytActive, ytReady: ytReady, ytVideo: ytVideo, melon: (document.getElementById('deckMelon') || {}).href, track: TRACKS[current].title, youtubeId: TRACKS[current].youtubeId, melonId: TRACKS[current].melonId, time: previewTime.textContent, arm: arm.current, rest: arm.rest, play: arm.play, src: audio.currentSrc || audio.getAttribute('src') }; },
     go: go, set: function(i){ current = clamp(i, 0, N - 1); updateShelf(); }, open: openDeck, close: closeDeck
   };
 })();
